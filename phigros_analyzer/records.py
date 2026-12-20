@@ -193,7 +193,7 @@ class LoadedSave:
 # 各格式转换
 # ---------------------------------------------------------------------------
 
-def _from_save_data(save: SaveData, db: SongDB, kind: str) -> LoadedSave:
+def loaded_from_save_data(save: SaveData, db: SongDB, kind: str) -> LoadedSave:
     raw_scores: list[RawScore] = []
     for rec in save.records:
         for index, label in enumerate(DIFF_LABELS):
@@ -297,7 +297,7 @@ def load_input(path: str | Path, db: SongDB) -> LoadedSave:
 
     import zipfile
     if zipfile.is_zipfile(path):
-        return _from_save_data(load_save_zip(path), db, "save_zip")
+        return loaded_from_save_data(load_save_zip(path), db, "save_zip")
 
     stripped = data.lstrip()
     if stripped[:1] in (b"{", b"["):
@@ -308,4 +308,4 @@ def load_input(path: str | Path, db: SongDB) -> LoadedSave:
         return _load_json_payload(payload, db, str(path))
 
     # 其余情况当作已解密的 gameRecord 二进制处理
-    return _from_save_data(load_raw_game_record(path), db, "raw_record")
+    return loaded_from_save_data(load_raw_game_record(path), db, "raw_record")

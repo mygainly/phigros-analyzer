@@ -723,6 +723,7 @@ def build_report(analysis: AnalysisResult, recs: list[Recommendation], top_n: in
         "save_zip": "Phigros 备份存档（zip）",
         "raw_record": "解密后的 gameRecord 二进制",
         "json": "成绩 JSON",
+        "taptap": "TapTap 账号 · Phigros 云存档",
         "phi_plugin_json": "phi-plugin 风格 save.json",
         "demo": "示例账号（离线合成，非真实玩家）",
     }.get(a.source_kind, a.source_kind or "未知来源")

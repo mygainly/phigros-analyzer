@@ -1,8 +1,8 @@
 # Phigros 账号分析器 · phigros-analyzer
 
-一个 **零第三方依赖** 的 Phigros 账号分析工具：读取你的存档或成绩，计算 RKS / B19，用图表直观展示账号的**优势与短板**，并导出一份「现在应该练哪些曲子」的推荐清单。
+一个 **零第三方依赖** 的 Phigros 账号分析工具：**用 TapTap 扫码登录直接导入自己的云端存档**（也可以读本地存档或成绩 JSON），计算 RKS / B19，用图表直观展示账号的**优势与短板**，并导出一份「现在应该练哪些曲子」的推荐清单。
 
-> 非官方工具，与 Pigeon Games 无关。所有计算都在本地完成，不会上传、也不会向任何服务器发送你的成绩。
+> 非官方工具，与 Pigeon Games 无关。分析计算全部在本地完成，不会上传成绩；使用 `--taptap` 时只会以只读方式访问 TapTap / Phigros 官方云端接口来读取你自己的存档，不会修改云端数据。
 
 ![报告预览](docs/preview.png)
 
@@ -13,6 +13,7 @@
 ## ✨ 功能
 
 - **读取多种成绩来源**
+  - **`--taptap`：TapTap 账号扫码登录**，自动从 Phigros 云端拉取自己的存档并分析（支持国服 / 国际服；登录会话保存在本机，下次免扫码）
   - Phigros 备份存档 `zip`（自动解密 `gameRecord` / `user` / `gameProgress`，内置纯 Python 的 AES-256-CBC 实现）
   - 解密后的 `gameRecord` 二进制文件
   - 简洁的成绩 JSON（见 [`examples/sample_scores.json`](examples/sample_scores.json)）
@@ -37,14 +38,18 @@
 git clone https://github.com/mygainly/phigros-analyzer.git
 cd phigros-analyzer
 
-# 1) 用示例账号预览效果（输出到 out/）
+# 1) 用自己的 TapTap 账号导入（推荐）：扫码 → 自动下载云存档 → 生成报告
+python main.py --taptap -o out --open
+
+# 2) 用示例账号预览效果（不需要账号）
 python main.py --demo -o out --open
 
-# 2) 分析自己的存档
+# 3) 分析本地备份存档 / 成绩 JSON
 python main.py 你的存档.zip -o out --name 你的昵称 --open
-
-# 3) 或者用 JSON 成绩
 python main.py examples/sample_scores.json -o out
+
+# 4) 退出登录：清除本机保存的 TapTap 会话
+python main.py --logout
 ```
 
 Windows 上如果 `python` 不可用，可以试试 `py main.py ...`。
@@ -56,7 +61,12 @@ Windows 上如果 `python` 不可用，可以试试 `py main.py ...`。
 | `input` | 输入文件：备份存档 `zip` / 成绩 JSON / 解密后的 `gameRecord`（使用 `--demo` 时可省略） |
 | `--demo` | 使用离线合成的示例账号 |
 | `--profile {casual,balanced,accuracy,breadth,pushing}` | 示例账号的玩家画像（默认 `balanced`） |
-| `--name 名称` | 显示在报告里的玩家名（备份存档里没有昵称，可用它指定） |
+| `--taptap` | 用 TapTap 扫码登录，从 Phigros 云端导入自己的存档 |
+| `--region {china,global}` | TapTap 区服：`china` 国服（默认）/ `global` 国际服 |
+| `--relogin` | 忽略本机保存的会话，强制重新扫码登录 |
+| `--no-browser` | 不自动打开浏览器登录页（只打印链接和验证码，适合无图形界面） |
+| `--logout` | 清除本机保存的 TapTap 会话并退出 |
+| `--name 名称` | 显示在报告里的玩家名（默认使用 TapTap 昵称 / 存档内信息，可用它覆盖） |
 | `-o, --output DIR` | 输出目录（默认 `out`） |
 | `--top N` | 「今日推荐」展示的条数（默认 10） |
 | `--open` | 生成后用浏览器打开报告 |
@@ -69,6 +79,7 @@ Windows 上如果 `python` 不可用，可以试试 `py main.py ...`。
 | `report.html` | 完整可视化报告（自包含，可直接分享、打印） |
 | `recommendations.csv` | 全部练习推荐（UTF-8 带 BOM，Excel 可直接打开） |
 | `recommendations.md` | 今日 Top N + 按类别分组的推荐清单（Markdown） |
+| `cloud_save_backup.zip` | 仅 `--taptap` 时生成：从云端下载的存档备份，之后可以离线分析 |
 
 `recommendations.csv` 的列：
 
@@ -76,19 +87,42 @@ Windows 上如果 `python` 不可用，可以试试 `py main.py ...`。
 
 ---
 
-## 📥 怎么拿到自己的成绩？
+## 📥 怎么导入自己的成绩？
 
-### 方式一：备份存档 zip（推荐）
+### 方式一：TapTap 账号扫码登录（推荐）
 
-游戏云存档本身就是一个 zip：里面是 `gameRecord`、`gameProgress`、`gameKey`、`settings`、`user` 五个条目，每个条目 = 1 字节版本号 + AES-256-CBC 密文。你可以用任意社区备份工具把云存档导出为 `.zip`（例如 `phigros-save-manager` 的备份功能等），然后：
+```bash
+python main.py --taptap -o out --open
+```
+
+流程：
+
+1. 命令会请求一次登录授权，并**自动在浏览器打开 TapTap 登录页**（终端也会打印二维码链接和 6 位手动验证码；装在终端里的话还可以 `pip install qrcode` 直接在终端显示二维码）
+2. 在页面上登录你的 TapTap 账号并确认授权：点页面右上角的扫码图标可以用 **TapTap App** 扫码，也可以直接用手机号 / 邮箱登录；手机端也可以打开终端里打印的链接或用 TapTap App 扫描二维码
+3. 工具用这次授权登录 Phigros 的云端服务，**只读**地取回你的存档，保存为 `out/cloud_save_backup.zip`，然后照常生成报告与练习推荐
+
+细节说明：
+
+- **免重复扫码**：登录成功后拿到的会话令牌会保存在本机 `~/.phigros_analyzer/session.json`（仅当前用户可读写），下次 `--taptap` 直接复用；想换账号或会话失效时加 `--relogin`，不再使用时执行 `python main.py --logout` 清除
+- **区服**：默认国服 `china`，国际服账号请加 `--region global`（两套账号数据不互通）
+- **只读**：全程只查询和下载云存档，不会修改、上传任何游戏数据
+- **安全提示**：`session.json` 相当于你云存档的读取凭证，请不要把它发给别人，也不要提交到 Git 仓库（本项目已把它放在用户目录，不在仓库内）
+- **没有云存档？** 提示「这个账号还没有 Phigros 云存档」时，请先在游戏内登录 TapTap 并完成一次云存档同步
+- **网络**：需要能访问 `accounts.tapapis.cn`、`open.tapapis.cn` 与 Phigros 的 LeanCloud 接口（`*.tapapis.cn` / `*.tapapis.com`）；失败时会给出具体原因
+
+> 协议基于社区公开的 TapTap OAuth2 设备码流程与 LeanCloud 登录方式实现，全部使用 Python 标准库（`urllib` / `hmac` / `hashlib`），没有新增第三方依赖。如果 TapTap 或游戏官方将来调整接口，可能需要更新 `phigros_analyzer/taptap.py`。
+
+### 方式二：备份存档 zip
+
+游戏云存档本身就是一个 zip：里面是 `gameRecord`、`gameProgress`、`gameKey`、`settings`、`user` 五个条目，每个条目 = 1 字节版本号 + AES-256-CBC 密文。除了用上面的 `--taptap` 自动下载（生成 `cloud_save_backup.zip`），你也可以把已导出的 `.zip` 直接传给本工具离线分析：
 
 ```bash
 python main.py save.zip -o out
 ```
 
-本工具只读本地文件，不联网、不上传。
+纯本地文件模式下完全不联网、不上传。
 
-### 方式二：成绩 JSON
+### 方式三：成绩 JSON
 
 不想处理存档，也可以直接写一个 JSON（每首曲子每个难度一条记录）：
 
@@ -110,12 +144,10 @@ python main.py save.zip -o out
 
 更多示例见 [`examples/sample_scores.json`](examples/sample_scores.json)。
 
-### 方式三：其他格式
+### 方式四：其他格式
 
 - **解密后的 `gameRecord` 文件**：直接作为 `input` 传入即可
 - **phi-plugin 风格的 `save.json`**（顶层含 `gameRecord` 字典）：会自动识别
-
-> 暂未内置 TapTap 扫码登录 / 云端拉取：那需要账号会话令牌并依赖第三方接口，既容易失效也有隐私顾虑。存档格式解析已经完整，欢迎 PR 补充。
 
 ---
 
@@ -181,12 +213,13 @@ phigros-analyzer/
 │  ├─ recommend.py             # 练习推荐算法与 CSV / Markdown 导出
 │  ├─ report.py                # 自包含 HTML 报告（内联 SVG 图表）
 │  ├─ sample.py                # 合成示例账号（--demo）
+│  ├─ taptap.py                # TapTap 扫码登录 + Phigros 云存档下载（纯标准库）
 │  └─ data/songs.json          # 曲目数据（332 首，见下方数据来源）
 ├─ examples/
 │  ├─ sample_scores.json       # 成绩 JSON 格式示例
 │  └─ demo_save.zip            # 合成的示例备份存档（加密 zip）
 ├─ tools/build_song_db.py      # 合并原始曲目资料生成 data/songs.json
-├─ tests/                      # 单元测试（标准库 unittest，62 个用例）
+├─ tests/                      # 单元测试（标准库 unittest，85 个用例）
 ├─ docs/                       # GitHub Pages 示例页面（index.html + 预览图）
 └─ .github/workflows/          # CI 测试 + Pages 部署
 ```
@@ -215,7 +248,7 @@ python tools/build_song_db.py --info info.csv --songlist songlist.json
 python -m unittest discover -s tests
 ```
 
-覆盖：AES 测试向量与往返加解密、`gameRecord` 二进制读写与未知尾部跳过、zip 存档读写、各种输入格式识别、RKS / B19 公式、六维分析与推荐算法的边界情况、HTML 转义、命令行端到端流程。CI 会在 Python 3.10–3.14 上自动运行。
+覆盖：AES 测试向量与往返加解密、`gameRecord` 二进制读写与未知尾部跳过、zip 存档读写、各种输入格式识别、RKS / B19 公式、六维分析与推荐算法的边界情况、HTML 转义、TapTap 登录协议与本地会话（用假网络层模拟，不发真实请求）、命令行端到端流程。CI 会在 Python 3.10–3.14 上自动运行。
 
 ---
 
@@ -223,7 +256,7 @@ python -m unittest discover -s tests
 
 - 曲目定数、曲师、谱师、谱面信息：整理自社区项目 [Catrong/phi-plugin](https://github.com/Catrong/phi-plugin) 的 `info.csv`
 - 中文曲包、曲目别名、B 站攻略链接：整理自社区项目 [V-Wndr/Phigros_Songinfo](https://github.com/V-Wndr/Phigros_Songinfo) 的 `songlist.json`
-- 存档二进制格式与加密参数参考了社区逆向成果 [lamadaemon/phigros-save-manager](https://github.com/lamadaemon/phigros-save-manager)、[BL-BlueLighting/PhigrosLibrary-CSharp](https://github.com/BL-BlueLighting/PhigrosLibrary-CSharp) 等公开资料
+- 存档二进制格式、加密参数，以及 TapTap OAuth2 设备码登录 / LeanCloud 读取云存档的协议流程，参考了社区公开资料 [lamadaemon/phigros-save-manager](https://github.com/lamadaemon/phigros-save-manager)、[BL-BlueLighting/PhigrosLibrary-CSharp](https://github.com/BL-BlueLighting/PhigrosLibrary-CSharp) 等（本项目为独立的纯标准库实现）
 - 曲目名称、定数等事实数据的版权归 Pigeon Games 及各曲师所有；本项目仅用于非商业的个人学习与练习参考
 
 ---

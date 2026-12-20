@@ -18,6 +18,7 @@
 
 from __future__ import annotations
 
+import io
 import re
 import struct
 import zipfile
@@ -329,22 +330,31 @@ def _find_entry(names: list[str], target: str) -> str | None:
     return None
 
 
-def load_save_zip(path: str | Path) -> SaveData:
-    """读取 Phigros 备份存档 zip，解密并解析各条目。"""
-    path = Path(path)
-    if not path.exists():
-        raise FileNotFoundError(f"找不到存档文件：{path}")
-    if not zipfile.is_zipfile(path):
-        raise SaveFormatError(
-            "这不是有效的 zip 备份存档。"
-            "请确认传入的是 Phigros 的备份 zip，或改用 --json 传入成绩 JSON。"
-        )
-
-    save = SaveData(source=str(path))
-    try:
-        zf = zipfile.ZipFile(path)
-    except zipfile.BadZipFile as exc:
-        raise SaveFormatError(f"无法打开 zip：{exc}") from exc
+def load_save_zip(source: str | Path | bytes | bytearray, source_label: str = "") -> SaveData:
+    """读取 Phigros 备份存档 zip（文件路径或 zip 字节），解密并解析各条目。"""
+    is_bytes = isinstance(source, (bytes, bytearray))
+    if is_bytes:
+        if not zipfile.is_zipfile(io.BytesIO(source)):
+            raise SaveFormatError("下载到的内容不是有效的 zip 备份存档。")
+        save = SaveData(source=source_label or "存档字节")
+        try:
+            zf = zipfile.ZipFile(io.BytesIO(source))
+        except zipfile.BadZipFile as exc:
+            raise SaveFormatError(f"无法打开 zip：{exc}") from exc
+    else:
+        path = Path(source)
+        if not path.exists():
+            raise FileNotFoundError(f"找不到存档文件：{path}")
+        if not zipfile.is_zipfile(path):
+            raise SaveFormatError(
+                "这不是有效的 zip 备份存档。"
+                "请确认传入的是 Phigros 的备份 zip，或改用 --json 传入成绩 JSON。"
+            )
+        save = SaveData(source=str(path))
+        try:
+            zf = zipfile.ZipFile(path)
+        except zipfile.BadZipFile as exc:
+            raise SaveFormatError(f"无法打开 zip：{exc}") from exc
 
     with zf:
         names = zf.namelist()

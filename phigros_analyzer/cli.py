@@ -1,4 +1,4 @@
-"""命令行入口：读取存档 / 成绩 JSON，分析并输出报告与练习推荐。"""
+"""命令行入口：读取存档 / 成绩 JSON / TapTap 云存档，分析并输出报告与练习推荐。"""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import sys
 import webbrowser
 from pathlib import Path
 
-from . import __version__
+from . import __version__, taptap
 from .analysis import analyze
 from .recommend import CATEGORY_NAMES, to_csv, to_markdown, recommend
 from .records import load_input
@@ -32,15 +32,24 @@ def build_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "示例：\n"
+            "  python main.py --taptap --open       # 扫码登录 TapTap，直接导入自己的云存档\n"
             "  python main.py save.zip              # 分析 Phigros 备份存档\n"
             "  python main.py examples/sample_scores.json -o out\n"
             "  python main.py --demo                # 用合成的示例账号预览效果\n"
-            "  python main.py --demo --profile pushing --open\n"
+            "  python main.py --logout              # 清除本机保存的 TapTap 登录会话\n"
         ),
     )
     parser.add_argument("input", nargs="?", help="输入文件：Phigros 备份存档 zip / 成绩 JSON / 解密后的 gameRecord")
     parser.add_argument("--demo", action="store_true", help="使用离线合成的示例账号（不需要任何存档）")
     parser.add_argument("--profile", choices=sorted(PROFILES), default="balanced", help="示例账号的玩家画像（配合 --demo）")
+
+    tap = parser.add_argument_group("TapTap 账号导入")
+    tap.add_argument("--taptap", action="store_true", help="用 TapTap 扫码登录，从 Phigros 云端导入自己的存档")
+    tap.add_argument("--region", choices=["china", "global"], default="china", help="TapTap 区服：china 国服（默认）/ global 国际服")
+    tap.add_argument("--relogin", action="store_true", help="忽略本机保存的会话，强制重新扫码登录")
+    tap.add_argument("--no-browser", action="store_true", help="不自动打开浏览器登录页（只打印链接，适合无图形界面）")
+    tap.add_argument("--logout", action="store_true", help="清除本机保存的 TapTap 会话并退出")
+
     parser.add_argument("--name", default="", help="显示在报告里的玩家名称")
     parser.add_argument("-o", "--output", default="out", help="输出目录（默认 out）")
     parser.add_argument("--top", type=int, default=10, help="今日推荐展示的条数（默认 10）")
@@ -50,10 +59,65 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def run(args: argparse.Namespace) -> int:
-    db = SongDB.load()
+def _import_from_taptap(args: argparse.Namespace, db: SongDB):
+    """走 TapTap 登录 / 云存档下载流程；成功时返回 LoadedSave，失败时打印错误并返回 None。"""
+    def log(message: str) -> None:
+        print(message, flush=True)
 
-    if args.demo:
+    try:
+        imported = taptap.import_via_taptap(
+            db,
+            region=args.region,
+            force_login=args.relogin,
+            open_browser=not args.no_browser,
+            log=log,
+        )
+    except taptap.TapTapError as exc:
+        print(f"[错误] {exc}", file=sys.stderr)
+        return None
+    except KeyboardInterrupt:
+        print("\n已取消 TapTap 登录。", file=sys.stderr)
+        return None
+
+    loaded = imported.loaded
+    if args.name:
+        loaded.player_name = args.name
+    elif imported.nickname:
+        loaded.player_name = imported.nickname
+
+    out_dir = Path(args.output)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    backup_path = out_dir / "cloud_save_backup.zip"
+    try:
+        backup_path.write_bytes(imported.zip_bytes)
+        log(f"✓ 云端存档已备份到 {backup_path}（之后可以离线运行：python main.py {backup_path}）")
+    except OSError as exc:
+        log(f"（提示）存档备份保存失败：{exc}")
+    return loaded
+
+
+def run(args: argparse.Namespace) -> int:
+    if args.logout:
+        removed = taptap.clear_session()
+        if removed:
+            print(f"已清除本机保存的 TapTap 会话（{taptap.session_path()}）。")
+        else:
+            print("本机没有保存的 TapTap 会话，无需清除。")
+        return 0
+
+    sources = sum(bool(x) for x in (args.input, args.demo, args.taptap))
+    if sources > 1:
+        print("[错误] 输入文件、--demo、--taptap 只能三选一。", file=sys.stderr)
+        return 2
+
+    db = SongDB.load()
+    out_dir = Path(args.output)
+
+    if args.taptap:
+        loaded = _import_from_taptap(args, db)
+        if loaded is None:
+            return 2
+    elif args.demo:
         loaded, _ = demo_entries(db, args.profile)
         if args.name:
             loaded.player_name = args.name
@@ -66,7 +130,8 @@ def run(args: argparse.Namespace) -> int:
         if args.name:
             loaded.player_name = args.name
     else:
-        print("[错误] 请提供输入文件，或使用 --demo 预览示例账号。运行 --help 查看用法。", file=sys.stderr)
+        print("[错误] 请提供输入文件，或使用 --taptap 登录 TapTap、--demo 预览示例账号。运行 --help 查看用法。",
+              file=sys.stderr)
         return 2
 
     if not loaded.entries:
@@ -77,7 +142,6 @@ def run(args: argparse.Namespace) -> int:
     recs = recommend(result)
     top_n = max(1, args.top)
 
-    out_dir = Path(args.output)
     html_path = write_report(result, recs, out_dir, top_n=top_n)
     csv_path = out_dir / "recommendations.csv"
     md_path = out_dir / "recommendations.md"
