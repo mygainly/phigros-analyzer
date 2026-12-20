@@ -6,7 +6,7 @@
 
 ![报告预览](docs/preview.png)
 
-在线预览（GitHub Pages，示例账号）：<https://mygainly.github.io/phigros-analyzer/>（仓库 Settings → Pages 把 Source 设为 “GitHub Actions” 后生效）
+在线体验（GitHub Pages）：<https://mygainly.github.io/phigros-analyzer/> —— **授权登录入口页**（本机工具在运行时，可以在网页里直接点击授权 TapTap 并查看结果）；静态示例报告：<https://mygainly.github.io/phigros-analyzer/demo.html>
 
 ---
 
@@ -108,6 +108,11 @@ python main.py --web
 4. 完成后页面直接显示 RKS、账号画像、优势 / 短板与今日推荐 Top 5，并提供「打开完整报告」「下载推荐 CSV / Markdown」按钮；文件同时保存在 `out/` 目录
 
 分析完成后页面底部还有「直接授权登录」和「显示二维码授权」两个按钮：前者在新标签页直接打开 TapTap 授权页，后者在当前页面显示二维码，用来切换 TapTap 账号或重新授权。页面上的「重新获取二维码」可刷新过期二维码，「关闭本地服务」或终端里按 `Ctrl+C` 结束服务。
+
+**GitHub Pages 授权入口页**：也可以直接打开 <https://mygainly.github.io/phigros-analyzer/>。
+- 如果本机工具（`start_taptap.bat` / `python main.py --web`）正在运行，页面会自动检测到 `127.0.0.1:8765` 并接管完整授权界面：二维码、「直接授权登录」、分析结果都在这个网页里显示，本机服务已为本仓库的 Pages 来源开启跨域授权
+- 没检测到本机服务时，页面会给出三步启动说明和 ZIP 下载按钮
+- 为什么不能在 Pages 上完全脱离本机运行？GitHub Pages 是纯静态站点，没有后台服务器；而 TapTap 的账号资料接口（`open.tapapis.cn`）不允许浏览器跨域读取。所以授权和读取云存档必须在自己的电脑上完成，账号数据不经过任何第三方服务器
 
 > 如果更习惯待在终端里，也可以用 `python main.py --taptap -o out --open`：流程相同，只是二维码链接、验证码和进度都打印在终端，浏览器打开 TapTap 官方授权页完成确认。
 
@@ -232,8 +237,8 @@ phigros-analyzer/
 │  ├─ sample_scores.json       # 成绩 JSON 格式示例
 │  └─ demo_save.zip            # 合成的示例备份存档（加密 zip）
 ├─ tools/build_song_db.py      # 合并原始曲目资料生成 data/songs.json
-├─ tests/                      # 单元测试（标准库 unittest，100 个用例）
-├─ docs/                       # GitHub Pages 示例页面（index.html + 预览图）
+├─ tests/                      # 单元测试（标准库 unittest，102 个用例）
+├─ docs/                       # GitHub Pages：index.html 授权入口页、demo.html 示例报告、qrcode.min.js
 └─ .github/workflows/          # CI 测试 + Pages 部署
 ```
 

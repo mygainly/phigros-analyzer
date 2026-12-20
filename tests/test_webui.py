@@ -360,6 +360,52 @@ class TestWebServer(WebUITestBase):
         client.token_ready.set()
         wait_for(lambda: state().get("stage") == "done")
 
+    def test_cors_allows_github_pages_origin(self):
+        taptap.save_session("china", "SESS", nickname="Web玩家")
+        manager = self.make_manager([FakeClient(self.zip_bytes)])
+        httpd, base = self.start_server(manager)
+        manager.start(relogin=False)
+
+        def request(url, method="GET", origin=None):
+            headers = {"Origin": origin} if origin else {}
+            req = urllib.request.Request(url, method=method, headers=headers,
+                                         data=b"" if method == "POST" else None)
+            try:
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    return resp.status, dict(resp.headers), resp.read()
+            except urllib.error.HTTPError as exc:
+                return exc.code, dict(exc.headers), exc.read()
+
+        # 允许 GitHub Pages 来源跨域读取状态、发起授权
+        status, headers, _ = request(base + "/api/state", origin="https://mygainly.github.io")
+        self.assertEqual(status, 200)
+        self.assertEqual(headers.get("Access-Control-Allow-Origin"), "https://mygainly.github.io")
+        self.assertEqual(headers.get("Access-Control-Allow-Private-Network"), "true")
+
+        # 预检请求
+        status, headers, _ = request(base + "/api/login", method="OPTIONS",
+                                     origin="https://mygainly.github.io")
+        self.assertEqual(status, 204)
+        self.assertEqual(headers.get("Access-Control-Allow-Origin"), "https://mygainly.github.io")
+        self.assertIn("POST", headers.get("Access-Control-Allow-Methods", ""))
+        self.assertEqual(headers.get("Access-Control-Allow-Private-Network"), "true")
+
+        # 本机来源也允许
+        status, headers, _ = request(base + "/api/state", origin="http://127.0.0.1:8899")
+        self.assertEqual(headers.get("Access-Control-Allow-Origin"), "http://127.0.0.1:8899")
+
+        # 其它网站不允许
+        status, headers, _ = request(base + "/api/state", origin="https://evil.example.com")
+        self.assertEqual(status, 200)
+        self.assertNotIn("Access-Control-Allow-Origin", headers)
+
+        # 远程页面不能关闭本地服务
+        wait_for(lambda: json.loads(request(base + "/api/state")[2]).get("stage") == "done")
+        status, _, _ = request(base + "/api/shutdown", method="POST", origin="https://mygainly.github.io")
+        self.assertEqual(status, 403)
+        status, _, _ = request(base + "/api/shutdown", method="POST")
+        self.assertEqual(status, 200)
+
     def test_static_whitelist_and_404(self):
         manager = self.make_manager([FakeClient(self.zip_bytes)])
         httpd, base = self.start_server(manager)
@@ -369,6 +415,21 @@ class TestWebServer(WebUITestBase):
             self.assertEqual(ctx.exception.code, 404, path)
         status, body, _ = self.get(base + "/favicon.ico")
         self.assertEqual(status, 204)
+
+
+class TestPagesSite(unittest.TestCase):
+    def test_docs_pages_files(self):
+        root = Path(__file__).resolve().parent.parent
+        index = (root / "docs" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("检测本机服务并授权", index)
+        self.assertIn("http://127.0.0.1:8765", index)
+        self.assertIn("直接授权登录", index)
+        self.assertIn("qrcode.min.js", index)
+        self.assertIn("demo.html", index)
+        self.assertTrue((root / "docs" / "demo.html").exists())
+        self.assertTrue((root / "docs" / "qrcode.min.js").exists())
+        demo = (root / "docs" / "demo.html").read_text(encoding="utf-8")
+        self.assertIn("Phigros 账号分析报告", demo)
 
 
 class TestSummary(unittest.TestCase):

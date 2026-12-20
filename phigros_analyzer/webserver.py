@@ -38,6 +38,11 @@ STATIC_DIR = Path(__file__).resolve().parent / "web"
 _ALLOWED_STATIC = {"qrcode.min.js": "application/javascript; charset=utf-8"}
 _MAX_BODY = 64 * 1024
 
+# 允许跨域调用本地接口的页面来源：
+# * 本仓库的 GitHub Pages 页面（docs/index.html 会检测本机服务并复用授权界面）
+# * 任意 localhost / 127.0.0.1 页面（例如本地预览或测试）
+ALLOWED_REMOTE_ORIGINS = {"https://mygainly.github.io"}
+
 
 # ---------------------------------------------------------------------------
 # 导入流程（后台线程）
@@ -269,13 +274,38 @@ def make_handler(manager: ImportManager, out_dir: Path, server_ref: dict):
 
         # -- 工具方法 -------------------------------------------------------
 
+        def _origin(self) -> str:
+            return self.headers.get("Origin") or ""
+
+        def _is_local_origin(self, origin: str) -> bool:
+            return (origin.startswith("http://127.0.0.1") or origin.startswith("http://localhost")
+                    or origin.startswith("http://[::1]"))
+
+        def _cors_headers(self) -> dict:
+            origin = self._origin()
+            if not origin:
+                return {}
+            if origin in ALLOWED_REMOTE_ORIGINS or self._is_local_origin(origin):
+                return {
+                    "Access-Control-Allow-Origin": origin,
+                    "Vary": "Origin",
+                    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+                    "Access-Control-Allow-Headers": "Content-Type",
+                    # 新版 Chrome / Edge 的 Private Network / Local Network Access 预检需要
+                    "Access-Control-Allow-Private-Network": "true",
+                    "Access-Control-Allow-Local-Network": "true",
+                }
+            return {}
+
         def _send(self, status: int, body: bytes, content_type: str, extra_headers: dict | None = None):
             self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
-            for key, value in (extra_headers or {}).items():
+            headers = self._cors_headers()
+            headers.update(extra_headers or {})
+            for key, value in headers.items():
                 self.send_header(key, value)
             self.end_headers()
             if self.command != "HEAD":
@@ -328,6 +358,14 @@ def make_handler(manager: ImportManager, out_dir: Path, server_ref: dict):
 
         do_HEAD = do_GET
 
+        def do_OPTIONS(self):  # noqa: N802 - CORS 预检
+            self.send_response(204)
+            for key, value in self._cors_headers().items():
+                self.send_header(key, value)
+            self.send_header("Access-Control-Max-Age", "600")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
         # -- POST -----------------------------------------------------------
 
         def do_POST(self):  # noqa: N802
@@ -355,6 +393,9 @@ def make_handler(manager: ImportManager, out_dir: Path, server_ref: dict):
             elif path == "/api/start":
                 self._json(200, manager.start(relogin=False))
             elif path == "/api/shutdown":
+                if self._origin() in ALLOWED_REMOTE_ORIGINS:
+                    self._json(403, {"error": "forbidden"})
+                    return
                 self._json(200, {"ok": True})
                 server = server_ref.get("server")
                 if server is not None:

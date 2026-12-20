@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phigros 账号分析报告 · 示例玩家</title>
+<style>
+:root { color-scheme: light dark; }
+.viz-root {
+  color-scheme: light;
+  --surface-1: #ffffff;
+  --page: #f9f9f9;
+  --surface-2: #f3f4f6;
+  --ink: #191919;
+  --ink-2: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10);
+  --series-1: #257de0;
+  --good: #0aac23;
+  --good-text: #006c10;
+  --warn: #f18a59;
+  --warn-text: #b2491a;
+  --diff-ez: #257de0;
+  --diff-hd: #00b894;
+  --diff-in: #ec4647;
+  --diff-at: #6a4ce2;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-1: #191919;
+    --page: #0b0b0b;
+    --surface-2: #222222;
+    --ink: #efefef;
+    --ink-2: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10);
+    --series-1: #338ced;
+    --good: #0aac23;
+    --good-text: #53c556;
+    --warn: #f18a59;
+    --warn-text: #f3a67f;
+    --diff-ez: #338ced;
+    --diff-hd: #00a888;
+    --diff-in: #eb6263;
+    --diff-at: #9887ef;
+    --shadow: none;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-1: #191919;
+  --page: #0b0b0b;
+  --surface-2: #222222;
+  --ink: #efefef;
+  --ink-2: #9c9c9c;
+  --grid: #303030;
+  --axis: #474747;
+  --border: rgba(255, 255, 255, 0.10);
+  --series-1: #338ced;
+  --good: #0aac23;
+  --good-text: #53c556;
+  --warn: #f18a59;
+  --warn-text: #f3a67f;
+  --diff-ez: #338ced;
+  --diff-hd: #00a888;
+  --diff-in: #eb6263;
+  --diff-at: #9887ef;
+  --shadow: none;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body.viz-root {
+  background: var(--page);
+  color: var(--ink);
+  font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  max-width: 1120px; margin: 0 auto; padding: 18px 20px 6px;
+}
+.brand { font-weight: 700; font-size: 15px; letter-spacing: 0.02em; display: flex; align-items: center; gap: 8px; }
+.brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--series-1); display: inline-block; }
+.theme-btn {
+  border: 1px solid var(--border); background: var(--surface-1); color: var(--ink);
+  border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer;
+}
+.theme-btn:hover { background: var(--surface-2); }
+main { max-width: 1120px; margin: 0 auto; padding: 10px 20px 48px; }
+.card {
+  background: var(--surface-1); border: 1px solid var(--border); border-radius: 14px;
+  padding: 22px 24px; margin: 16px 0; box-shadow: var(--shadow);
+}
+.grid-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.grid-2 > .card { margin: 0; }
+@media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+h2 { font-size: 19px; margin: 0 0 4px; font-weight: 700; }
+h3 { font-size: 15px; margin: 0; font-weight: 650; }
+.sub { color: var(--ink-2); font-size: 13px; margin: 0 0 14px; }
+.muted { color: var(--ink-2); }
+
+/* Hero */
+.hero { display: grid; grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.6fr); gap: 24px; align-items: center; }
+@media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
+.eyebrow { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-2); font-weight: 600; }
+.hero-value { font-size: 64px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; margin: 2px 0 4px; }
+.hero-meta { color: var(--ink-2); font-size: 13px; }
+.hero-meta b { color: var(--ink); font-weight: 600; }
+.kpi-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 520px) { .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.kpi { background: var(--surface-2); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+.kpi-label { font-size: 12px; color: var(--ink-2); }
+.kpi-value { font-size: 22px; font-weight: 700; line-height: 1.25; margin-top: 2px; }
+.kpi-sub { font-size: 12px; color: var(--ink-2); }
+
+/* Persona */
+.persona { border-left: 4px solid var(--series-1); }
+.persona h2 .tag { font-size: 12px; font-weight: 600; color: var(--ink-2); margin-left: 8px; vertical-align: middle; }
+.persona p { margin: 6px 0 0; }
+.persona p + p { color: var(--ink-2); font-size: 14px; }
+
+/* Charts */
+.chart { width: 100%; height: auto; display: block; overflow: visible; }
+.tick { fill: var(--ink-2); font-size: 11px; font-variant-numeric: tabular-nums; }
+.axis-label { fill: var(--ink); font-size: 13px; font-weight: 600; }
+.axis-label.small { font-size: 12px; font-weight: 500; fill: var(--ink-2); }
+.axis-score { fill: var(--ink-2); font-weight: 600; font-size: 12px; }
+.value-label { fill: var(--ink); font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ref-label { fill: var(--ink-2); font-size: 12px; font-weight: 600; }
+.tip-target { cursor: default; outline: none; }
+.tip-target:focus-visible { stroke: var(--series-1); stroke-width: 2; }
+#tooltip {
+  position: fixed; z-index: 50; max-width: 340px; pointer-events: none;
+  background: var(--surface-1); color: var(--ink); border: 1px solid var(--border);
+  border-radius: 10px; padding: 9px 12px; font-size: 13px; line-height: 1.5;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16); opacity: 0; transform: translateY(4px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+#tooltip.show { opacity: 1; transform: translateY(0); }
+.empty { color: var(--ink-2); font-size: 14px; }
+
+/* Insights */
+.insight { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-top: 12px; }
+.insight-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.insight-head h3 { margin-right: auto; }
+.insight-score { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.insight-score small { font-size: 11px; font-weight: 500; color: var(--ink-2); margin-left: 1px; }
+.score-good { color: var(--good-text); }
+.score-ok { color: var(--ink); }
+.score-low { color: var(--warn-text); }
+.insight-body { margin: 8px 0 4px; font-size: 14px; }
+.insight-raw { margin: 0; font-size: 12px; color: var(--ink-2); }
+.insight-tip { margin: 8px 0 0; font-size: 13px; background: var(--surface-2); border-radius: 8px; padding: 8px 10px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600;
+  padding: 2px 9px 2px 7px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2);
+}
+.chip-icon { font-size: 11px; line-height: 1; }
+.chip.good .chip-icon { color: var(--good-text); }
+.chip.warn .chip-icon { color: var(--warn-text); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; margin-top: 10px; }
+table.data { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.data th {
+  text-align: left; font-weight: 600; color: var(--ink-2); font-size: 12px;
+  padding: 8px 10px; border-bottom: 1px solid var(--axis); white-space: nowrap;
+}
+table.data td { padding: 9px 10px; border-bottom: 1px solid var(--grid); vertical-align: middle; }
+table.data tr:last-child td { border-bottom: none; }
+table.data td.num, table.data th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.data td.strong { font-weight: 700; }
+.song-cell { min-width: 190px; }
+.song-title { font-weight: 600; }
+.song-sub { display: block; color: var(--ink-2); font-size: 12px; }
+.phi-mark { color: var(--ink); font-weight: 700; margin-left: 4px; }
+.fc-mark { font-size: 10px; font-weight: 700; letter-spacing: 0.04em; border: 1px solid var(--border); border-radius: 5px; padding: 0 4px; margin-left: 4px; color: var(--ink-2); vertical-align: 1px; }
+.phi-row td { background: var(--surface-2); }
+.diff-badge { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+.diff-badge i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.diff-badge b { font-weight: 600; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.cat-tag { display: inline-block; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--surface-2); border-radius: 6px; padding: 2px 8px; }
+.target-cell { white-space: nowrap; }
+.reason-cell { min-width: 260px; color: var(--ink-2); font-size: 12.5px; }
+.gain { font-variant-numeric: tabular-nums; }
+.guide-link { font-size: 12px; color: var(--series-1); margin-left: 6px; text-decoration: none; white-space: nowrap; }
+.guide-link:hover { text-decoration: underline; }
+details { margin-top: 12px; }
+details summary { cursor: pointer; color: var(--ink-2); font-size: 13px; user-select: none; }
+details summary:hover { color: var(--ink); }
+.note-box { background: var(--surface-2); border-radius: 10px; padding: 12px 14px; font-size: 13px; margin: 12px 0 0; }
+.note-box b { font-weight: 650; }
+.cat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+@media (max-width: 760px) { .cat-grid { grid-template-columns: 1fr; } }
+.cat-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+.cat-card h3 { font-size: 14px; display: flex; align-items: baseline; gap: 6px; }
+.cat-card h3 span { color: var(--ink-2); font-weight: 500; font-size: 12px; }
+.cat-card ol { margin: 8px 0 0; padding-left: 20px; font-size: 13px; }
+.cat-card li { margin: 4px 0; }
+.cat-card .li-meta { color: var(--ink-2); font-size: 12px; }
+.cat-card .gain { font-weight: 600; }
+footer { color: var(--ink-2); font-size: 12px; text-align: center; margin-top: 28px; line-height: 1.8; }
+@media print {
+  .topbar .theme-btn, #tooltip { display: none; }
+  .card { box-shadow: none; break-inside: avoid; }
+}
+</style>
+</head>
+<body class="viz-root">
+
+<header class="topbar">
+  <div class="brand"><span class="brand-dot"></span>Phigros 账号分析报告</div>
+  <button id="theme-toggle" class="theme-btn" type="button">切换到深色</button>
+</header>
+<main>
+  <section class="card hero">
+    <div>
+      <div class="eyebrow">Ranking Score</div>
+      <div class="hero-value">13.569</div>
+      <div class="hero-meta"><b>示例玩家</b> · 分析时间 2026-12-20 14:21<br>数据来源：示例账号（离线合成，非真实玩家）</div>
+    </div>
+    <div class="kpi-row"><div class="kpi"><div class="kpi-label">有效成绩</div><div class="kpi-value">448</div><div class="kpi-sub">共 449 条记录</div></div><div class="kpi"><div class="kpi-label">FC / φ</div><div class="kpi-value">378 / 120</div><div class="kpi-sub">FC 率 84%</div></div><div class="kpi"><div class="kpi-label">最高定数</div><div class="kpi-value">17.9</div><div class="kpi-sub">通关谱面所达最高难度</div></div><div class="kpi"><div class="kpi-label">已玩曲目</div><div class="kpi-value">305</div><div class="kpi-sub">曲库共 332 首 / 1055 谱面</div></div><div class="kpi"><div class="kpi-label">B19 均值</div><div class="kpi-value">13.56</div><div class="kpi-sub">φ 加成 13.80</div></div><div class="kpi"><div class="kpi-label">B19 门槛</div><div class="kpi-value">13.20</div><div class="kpi-sub">第 19 名单曲 RKS</div></div></div>
+  </section>
+
+  <section class="card persona">
+    <h2>准度收歌型<span class="tag">账号画像</span></h2>
+    <p>你的突出能力是 <b>收歌力、准度</b>，目前最值得补的是 <b>上限、稳定性</b>。准确率与收歌能力都很扎实，适合稳扎稳打地扩大战果。</p>
+    <div class="note-box">有 <b>307</b> 个谱面准确率已达 98% 以上但还不是 φ，其中最高的差 0.10% 就能收下——这是最快提分的方向之一。<br>在定数 12.6 ~ 14.1 的「可上分曲池」里还有 <b>44</b> 个谱面从未游玩。<br>另有 1 条低于 70% 准确率的记录（未计分）。</div>
+    
+  </section>
+
+  <div class="grid-2">
+    <section class="card">
+      <h2>能力六维</h2>
+      <p class="sub">0–100 分是与当前 RKS 水平相对的画像指标（非官方数据），越靠外越强；悬停或聚焦数据点可查看原始指标。</p>
+      <svg class="chart" viewBox="0 0 420 360" role="group" aria-label="能力六维雷达图"><polygon points="210.0,158.5 232.1,171.2 232.1,196.8 210.0,209.5 187.9,196.8 187.9,171.2" fill="none" stroke="var(--grid)" stroke-width="1"/><text x="215.0" y="162.5" class="tick">25</text><polygon points="210.0,133.0 254.2,158.5 254.2,209.5 210.0,235.0 165.8,209.5 165.8,158.5" fill="none" stroke="var(--grid)" stroke-width="1"/><text x="215.0" y="137.0" class="tick">50</text><polygon points="210.0,107.5 276.3,145.8 276.3,222.2 210.0,260.5 143.7,222.3 143.7,145.8" fill="none" stroke="var(--grid)" stroke-width="1"/><text x="215.0" y="111.5" class="tick">75</text><polygon points="210.0,82.0 298.3,133.0 298.3,235.0 210.0,286.0 121.7,235.0 121.7,133.0" fill="none" stroke="var(--grid)" stroke-width="1"/><text x="215.0" y="86.0" class="tick">100</text><line x1="210.0" y1="184.0" x2="210.0" y2="82.0" stroke="var(--grid)" stroke-width="1"/><line x1="210.0" y1="184.0" x2="298.3" y2="133.0" stroke="var(--grid)" stroke-width="1"/><line x1="210.0" y1="184.0" x2="298.3" y2="235.0" stroke="var(--grid)" stroke-width="1"/><line x1="210.0" y1="184.0" x2="210.0" y2="286.0" stroke="var(--grid)" stroke-width="1"/><line x1="210.0" y1="184.0" x2="121.7" y2="235.0" stroke="var(--grid)" stroke-width="1"/><line x1="210.0" y1="184.0" x2="121.7" y2="133.0" stroke="var(--grid)" stroke-width="1"/><polygon points="210.0,84.4 298.3,133.0 270.0,218.7 210.0,252.3 177.0,203.1 137.0,141.9" fill="var(--series-1)" fill-opacity="0.14" stroke="var(--series-1)" stroke-width="2" stroke-linejoin="round"/><text x="210.0" y="42.0" text-anchor="middle" class="axis-label">准度 <tspan class="axis-score">98</tspan></text><circle cx="210.0" cy="84.4" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/><circle cx="210.0" cy="84.4" r="14" fill="transparent" class="tip-target" data-tip="准度 98 分 · 前 20 曲平均达成率 97.7%（约合准确率 99.47%）" tabindex="0" role="img" aria-label="准度 98 分 · 前 20 曲平均达成率 97.7%（约合准确率 99.47%）"/><text x="324.3" y="118.0" text-anchor="start" class="axis-label">收歌力 <tspan class="axis-score">100</tspan></text><circle cx="298.3" cy="133.0" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/><circle cx="298.3" cy="133.0" r="14" fill="transparent" class="tip-target" data-tip="收歌力 100 分 · 主力区间 80 个谱面中 FC/φ 占 88%（FC 70，其中 φ 17）" tabindex="0" role="img" aria-label="收歌力 100 分 · 主力区间 80 个谱面中 FC/φ 占 88%（FC 70，其中 φ 17）"/><text x="324.3" y="254.0" text-anchor="start" class="axis-label">广度 <tspan class="axis-score">68</tspan></text><circle cx="270.0" cy="218.7" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/><circle cx="270.0" cy="218.7" r="14" fill="transparent" class="tip-target" data-tip="广度 68 分 · 可上分曲池（定数 ≥ 12.6）已游玩 95/402（24%）" tabindex="0" role="img" aria-label="广度 68 分 · 可上分曲池（定数 ≥ 12.6）已游玩 95/402（24%）"/><text x="210.0" y="332.0" text-anchor="middle" class="axis-label">稳定性 <tspan class="axis-score">67</tspan></text><circle cx="210.0" cy="252.3" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/><circle cx="210.0" cy="252.3" r="14" fill="transparent" class="tip-target" data-tip="稳定性 67 分 · 主力区间 133 个谱面的达成率波动 σ = 2.3%（越小越稳）" tabindex="0" role="img" aria-label="稳定性 67 分 · 主力区间 133 个谱面的达成率波动 σ = 2.3%（越小越稳）"/><text x="95.7" y="254.0" text-anchor="end" class="axis-label">上限 <tspan class="axis-score">37</tspan></text><circle cx="177.0" cy="203.1" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/><circle cx="177.0" cy="203.1" r="14" fill="transparent" class="tip-target" data-tip="上限 37 分 · 最强单曲 Kirakira Noel Story!! [IN] 单曲 RKS 13.87，比总 RKS 高 +0.30" tabindex="0" role="img" aria-label="上限 37 分 · 最强单曲 Kirakira Noel Story!! [IN] 单曲 RKS 13.87，比总 RKS 高 +0.30"/><text x="95.7" y="118.0" text-anchor="end" class="axis-label">越级力 <tspan class="axis-score">83</tspan></text><circle cx="137.0" cy="141.9" r="4.5" fill="var(--series-1)" stroke="var(--surface-1)" stroke-width="2"/><circle cx="137.0" cy="141.9" r="14" fill="transparent" class="tip-target" data-tip="越级力 83 分 · 高于当前 RKS 0.5 以上的 33 个谱面，平均达成率 83%（约合准确率 96.0%）" tabindex="0" role="img" aria-label="越级力 83 分 · 高于当前 RKS 0.5 以上的 33 个谱面，平均达成率 83%（约合准确率 96.0%）"/></svg>
+      <details><summary>查看数据表</summary>
+        <div class="table-wrap"><table class="data"><thead><tr><th>维度</th><th class="num">得分</th><th>原始指标</th></tr></thead><tbody><tr><td>收歌力</td><td class="num">100</td><td>主力区间 80 个谱面中 FC/φ 占 88%（FC 70，其中 φ 17）</td></tr><tr><td>准度</td><td class="num">98</td><td>前 20 曲平均达成率 97.7%（约合准确率 99.47%）</td></tr><tr><td>越级力</td><td class="num">83</td><td>高于当前 RKS 0.5 以上的 33 个谱面，平均达成率 83%（约合准确率 96.0%）</td></tr><tr><td>广度</td><td class="num">68</td><td>可上分曲池（定数 ≥ 12.6）已游玩 95/402（24%）</td></tr><tr><td>稳定性</td><td class="num">67</td><td>主力区间 133 个谱面的达成率波动 σ = 2.3%（越小越稳）</td></tr><tr><td>上限</td><td class="num">37</td><td>最强单曲 Kirakira Noel Story!! [IN] 单曲 RKS 13.87，比总 RKS 高 +0.30</td></tr></tbody></table></div>
+      </details>
+    </section>
+    <section class="card">
+      <h2>优势与短板</h2>
+      <p class="sub">取自六维中得分最高与最低的两项，并给出对应的数字依据与练习建议。</p>
+      <article class="insight strength"><div class="insight-head"><span class="chip good"><span class="chip-icon" aria-hidden="true">✓</span>优势</span><h3>收歌力</h3><span class="insight-score score-good">100<small>/100</small></span></div><p class="insight-body">主力难度区间（约 12.6 ~ 14.6）里 FC/φ 比例达到 88%，上手过的谱面能稳稳收下，收歌能力是拿分的基本盘。</p><p class="insight-raw">主力区间 80 个谱面中 FC/φ 占 88%（FC 70，其中 φ 17）</p></article><article class="insight strength"><div class="insight-head"><span class="chip good"><span class="chip-icon" aria-hidden="true">✓</span>优势</span><h3>准度</h3><span class="insight-score score-good">98<small>/100</small></span></div><p class="insight-body">前 20 曲平均达成率 97.7%（约合准确率 99.47%），主力难度上的准确率很扎实，离 FC、φ 都不远，继续推难度有底气。</p><p class="insight-raw">前 20 曲平均达成率 97.7%（约合准确率 99.47%）</p></article>
+      <article class="insight weakness"><div class="insight-head"><span class="chip warn"><span class="chip-icon" aria-hidden="true">▲</span>待提升</span><h3>上限</h3><span class="insight-score score-low">37<small>/100</small></span></div><p class="insight-body">最强单曲（Kirakira Noel Story!! [IN]）只比总 RKS 高 0.30，缺少能一枝独秀的「绝活」——B19 里成绩比较平均。</p><p class="insight-raw">最强单曲 Kirakira Noel Story!! [IN] 单曲 RKS 13.87，比总 RKS 高 +0.30</p><p class="insight-tip"><b>练习建议：</b>找一首自己喜欢的、定数略高于当前水平的曲子集中练，把它磨成能带动整体 RKS 的招牌曲。</p></article><article class="insight weakness"><div class="insight-head"><span class="chip warn"><span class="chip-icon" aria-hidden="true">▲</span>待提升</span><h3>稳定性</h3><span class="insight-score score-ok">67<small>/100</small></span></div><p class="insight-body">相近定数的谱面起伏偏大（波动 2.3%），有的超常发挥、有的明显失手，说明会打的歌和不会打的歌差距很大。</p><p class="insight-raw">主力区间 133 个谱面的达成率波动 σ = 2.3%（越小越稳）</p><p class="insight-tip"><b>练习建议：</b>把明显低于自己平均水平（见练习推荐里的「补齐短板」）的谱面重新练一遍，抬高下限。</p></article>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>B19 最佳成绩</h2>
+    <p class="sub">单曲 RKS = 定数 × ((准确率 − 55) / 45)²；总 RKS = (B19 之和 + 最高 φ 单曲) / 20。最后一行是计入总分的 φ 加成。</p>
+    <div class="table-wrap"><table class="data b19-table"><thead><tr><th class="num">#</th><th>曲目</th><th>难度</th><th class="num">定数</th><th class="num">准确率</th><th class="num">分数</th><th class="num">评级</th><th class="num">单曲 RKS</th></tr></thead><tbody><tr><td class="num">1</td><td class="song-cell"><span class="song-title">Kirakira Noel Story!!</span> <span class="fc-mark">FC</span><span class="song-sub">Reku Mochizuki</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b></b></span></td><td class="num">14.2</td><td class="num">99.47%</td><td class="num">994173</td><td class="num">V</td><td class="num strong">13.867</td></tr><tr><td class="num">2</td><td class="song-cell"><span class="song-title">Class Memories</span> <span class="phi-mark" title="满分 φ">φ</span><span class="song-sub">Antistar feat. Ctymax</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b></b></span></td><td class="num">13.8</td><td class="num">100.00%</td><td class="num">1000000</td><td class="num">φ</td><td class="num strong">13.800</td></tr><tr><td class="num">3</td><td class="song-cell"><span class="song-title">Get Ready!!</span> <span class="phi-mark" title="满分 φ">φ</span><span class="song-sub">iF</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b></b></span></td><td class="num">13.8</td><td class="num">100.00%</td><td class="num">1000000</td><td class="num">φ</td><td class="num strong">13.800</td></tr><tr><td class="num">4</td><td class="song-cell"><span class="song-title">Komplexe</span> <span class="fc-mark">FC</span><span class="song-sub">雄之助 feat. Sennzai</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b></b></span></td><td class="num">14.3</td><td class="num">99.10%</td><td class="num">990108</td><td class="num">V</td><td class="num strong">13.734</td></tr><tr><td class="num">5</td><td class="song-cell"><span class="song-title">ストレイソウル・アラウンド</span> <span class="fc-mark">FC</span><span class="song-sub">みーに</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b></b></span></td><td class="num">14.3</td><td class="num">99.10%</td><td class="num">990108</td><td class="num">V</td><td class="num strong">13.734</td></tr><tr><td class="num">6</td><td class="song-cell"><span class="song-title">Dlyrotz</span> <span class="phi-mark" title="满分 φ">φ</span><span class="song-sub">Likey</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b></b></span></td><td class="num">13.7</td><td class="num">100.00%</td><td class="num">1000000</td><td class="num">φ</td><td class="num strong">13.700</td></tr><tr><td class="num">7</td><td class="song-cell"><span class="song-title">Eltaw</span><span class="song-sub">Fl00t</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b></b></span></td><td class="num">14.8</td><td class="num">98.27%</td><td class="num">981000</td><td class="num">V</td><td class="num strong">13.684</td></tr><tr><td class="num">8</td><td class="song-cell"><span class="song-title">Spotlight</span> <span class="fc-mark">FC</span><span class="song-sub">Ardolf</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b></b></span></td><td class="num">14.4</td><td class="num">98.70%</td><td class="num">985717</td><td class="num">V</td><td class="num strong">13.580</td></tr><tr><td class="num">9</td><td class="song-cell"><span class="song-title">Time to Night Sky (feat. Lee Yu Jin)</span><span class="song-sub">HyuN &amp; KLYDIX</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b></b></span></td><td class="num">13.6</td><td class="num">99.90%</td><td class="num">998900</td><td class="num">V</td><td class="num strong">13.540</td></tr><tr><td class="num">10</td><td class="song-cell"><span class="song-title">Apocalypse</span> <span class="phi-mark" title="满分 φ">φ</span><span class="song-sub">アリスシャッハと魔法の楽団</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b></b></span></td><td class="num">13.5</td><td class="num">100.00%</td><td class="num">1000000</td><td class="num">φ</td><td class="num strong">13.500</td></tr><tr><td class="num">11</td><td class="song-cell"><span class="song-title">Distorted Fate</span> <span class="phi-mark" title="满分 φ">φ</span><span class="song-sub">Sakuzyo</span></td><td><span class="diff-badge"><i style="background:var(--diff-hd)"></i>HD<b></b></span></td><td class="num">13.5</td><td class="num">100.00%</td><td class="num">1000000</td><td class="num">φ</td><td class="num strong">13.500</td></tr><tr><td class="num">12</td><td class="song-cell"><span class="song-title">Entrance to the Chaos</span> <span class="fc-mark">FC</span><span class="song-sub">打打だいず vs. siromaru</span></td><td><span class="diff-badge"><i style="background:var(--diff-hd)"></i>HD<b></b></span></td><td class="num">13.7</td><td class="num">99.64%</td><td class="num">996041</td><td class="num">V</td><td class="num strong">13.482</td></tr><tr><td class="num">13</td><td class="song-cell"><span class="song-title">Apocalyptic</span> <span class="fc-mark">FC</span><span class="song-sub">Z ClaxX &amp; SumaiLight</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b></b></span></td><td class="num">14.1</td><td class="num">98.98%</td><td class="num">988790</td><td class="num">V</td><td class="num strong">13.468</td></tr><tr><td class="num">14</td><td class="song-cell"><span class="song-title">Khronostasis Katharsis</span> <span class="fc-mark">FC</span><span class="song-sub">Halv</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b></b></span></td><td class="num">14.0</td><td class="num">99.13%</td><td class="num">990438</td><td class="num">V</td><td class="num strong">13.464</td></tr><tr><td class="num">15</td><td class="song-cell"><span class="song-title">Break Over</span><span class="song-sub">K-forest</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b></b></span></td><td class="num">14.1</td><td class="num">98.97%</td><td class="num">988681</td><td class="num">V</td><td class="num strong">13.462</td></tr><tr><td class="num">16</td><td class="song-cell"><span class="song-title">Exoplanetary Mirage</span> <span class="phi-mark" title="满分 φ">φ</span><span class="song-sub">Camellia</span></td><td><span class="diff-badge"><i style="background:var(--diff-hd)"></i>HD<b></b></span></td><td class="num">13.4</td><td class="num">100.00%</td><td class="num">1000000</td><td class="num">φ</td><td class="num strong">13.400</td></tr><tr><td class="num">17</td><td class="song-cell"><span class="song-title">宇宙残骸少女 (Cosmic Dusty Girl)</span><span class="song-sub">辻原一郎</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b></b></span></td><td class="num">13.7</td><td class="num">99.40%</td><td class="num">993404</td><td class="num">V</td><td class="num strong">13.337</td></tr><tr><td class="num">18</td><td class="song-cell"><span class="song-title">Get Back</span> <span class="fc-mark">FC</span><span class="song-sub">CAP3</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b></b></span></td><td class="num">14.1</td><td class="num">98.74%</td><td class="num">986156</td><td class="num">V</td><td class="num strong">13.321</td></tr><tr><td class="num">19</td><td class="song-cell"><span class="song-title">Shelter</span> <span class="phi-mark" title="满分 φ">φ</span><span class="song-sub">MeatyRabbit &amp; NceS</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b></b></span></td><td class="num">13.2</td><td class="num">100.00%</td><td class="num">1000000</td><td class="num">φ</td><td class="num strong">13.200</td></tr><tr class="phi-row"><td class="num">φ</td><td class="song-cell"><span class="song-title">Class Memories</span><span class="song-sub">Antistar feat. Ctymax</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b></b></span></td><td class="num">13.8</td><td class="num">100.00%</td><td class="num">1000000</td><td class="num">φ</td><td class="num strong">13.800</td></tr></tbody></table></div>
+  </section>
+
+  <section class="card">
+    <h2>各定数段表现</h2>
+    <p class="sub">平均达成率 = 该分段已游玩谱面的「单曲 RKS / 定数」平均值，100% 即 φ（约合 100% 准确率），85% 约合 96.5% 准确率。</p>
+    <svg class="chart" viewBox="0 0 640 280" role="group" aria-label="各定数段平均达成率柱状图"><line x1="46" y1="234.0" x2="626" y2="234.0" stroke="var(--grid)" stroke-width="1"/><text x="38" y="238.0" text-anchor="end" class="tick">0</text><line x1="46" y1="182.0" x2="626" y2="182.0" stroke="var(--grid)" stroke-width="1"/><text x="38" y="186.0" text-anchor="end" class="tick">25</text><line x1="46" y1="130.0" x2="626" y2="130.0" stroke="var(--grid)" stroke-width="1"/><text x="38" y="134.0" text-anchor="end" class="tick">50</text><line x1="46" y1="78.0" x2="626" y2="78.0" stroke="var(--grid)" stroke-width="1"/><text x="38" y="82.0" text-anchor="end" class="tick">75</text><line x1="46" y1="26.0" x2="626" y2="26.0" stroke="var(--grid)" stroke-width="1"/><text x="38" y="30.0" text-anchor="end" class="tick">100</text><line x1="46" y1="234.0" x2="626" y2="234.0" stroke="var(--axis)" stroke-width="1"/><text x="87.4" y="262" text-anchor="middle" class="axis-label small">≤10</text><rect x="46.0" y="26" width="82.9" height="208" fill="transparent" class="tip-target" data-tip="定数段 ≤10 · 已玩 201/478 · FC 178 · φ 65 · 平均达成率 99.1% · 平均准确率 99.79%" tabindex="0" role="img" aria-label="定数段 ≤10 · 已玩 201/478 · FC 178 · φ 65 · 平均达成率 99.1% · 平均准确率 99.79%"/><path d="M 75.4 234.0 L 75.4 31.9 Q 75.4 27.9 79.4 27.9 L 95.4 27.9 Q 99.4 27.9 99.4 31.9 L 99.4 234.0 Z" fill="var(--series-1)"/><text x="87.4" y="20.9" text-anchor="middle" class="value-label">99.1</text><text x="170.3" y="262" text-anchor="middle" class="axis-label small">10–12</text><rect x="128.9" y="26" width="82.9" height="208" fill="transparent" class="tip-target" data-tip="定数段 10–12 · 已玩 128/143 · FC 108 · φ 34 · 平均达成率 98.7% · 平均准确率 99.71%" tabindex="0" role="img" aria-label="定数段 10–12 · 已玩 128/143 · FC 108 · φ 34 · 平均达成率 98.7% · 平均准确率 99.71%"/><path d="M 158.3 234.0 L 158.3 32.7 Q 158.3 28.7 162.3 28.7 L 178.3 28.7 Q 182.3 28.7 182.3 32.7 L 182.3 234.0 Z" fill="var(--series-1)"/><text x="170.3" y="21.7" text-anchor="middle" class="value-label">98.7</text><text x="253.1" y="262" text-anchor="middle" class="axis-label small">12–13</text><rect x="211.7" y="26" width="82.9" height="208" fill="transparent" class="tip-target" data-tip="定数段 12–13 · 已玩 41/59 · FC 38 · φ 12 · 平均达成率 98.5% · 平均准确率 99.67%" tabindex="0" role="img" aria-label="定数段 12–13 · 已玩 41/59 · FC 38 · φ 12 · 平均达成率 98.5% · 平均准确率 99.67%"/><path d="M 241.1 234.0 L 241.1 33.0 Q 241.1 29.0 245.1 29.0 L 261.1 29.0 Q 265.1 29.0 265.1 33.0 L 265.1 234.0 Z" fill="var(--series-1)"/><text x="253.1" y="22.0" text-anchor="middle" class="value-label">98.5</text><text x="336.0" y="262" text-anchor="middle" class="axis-label small">13–14</text><rect x="294.6" y="26" width="82.9" height="208" fill="transparent" class="tip-target" data-tip="定数段 13–14 · 已玩 47/81 · FC 40 · φ 9 · 平均达成率 96.1% · 平均准确率 99.11%" tabindex="0" role="img" aria-label="定数段 13–14 · 已玩 47/81 · FC 40 · φ 9 · 平均达成率 96.1% · 平均准确率 99.11%"/><path d="M 324.0 234.0 L 324.0 38.1 Q 324.0 34.1 328.0 34.1 L 344.0 34.1 Q 348.0 34.1 348.0 38.1 L 348.0 234.0 Z" fill="var(--series-1)"/><text x="336.0" y="27.1" text-anchor="middle" class="value-label">96.1</text><text x="418.9" y="262" text-anchor="middle" class="axis-label small">14–15</text><rect x="377.4" y="26" width="82.9" height="208" fill="transparent" class="tip-target" data-tip="定数段 14–15 · 已玩 19/103 · FC 13 · φ 0 · 平均达成率 92.3% · 平均准确率 98.23%" tabindex="0" role="img" aria-label="定数段 14–15 · 已玩 19/103 · FC 13 · φ 0 · 平均达成率 92.3% · 平均准确率 98.23%"/><path d="M 406.9 234.0 L 406.9 46.0 Q 406.9 42.0 410.9 42.0 L 426.9 42.0 Q 430.9 42.0 430.9 46.0 L 430.9 234.0 Z" fill="var(--series-1)"/><text x="418.9" y="35.0" text-anchor="middle" class="value-label">92.3</text><text x="501.7" y="262" text-anchor="middle" class="axis-label small">15–16</text><rect x="460.3" y="26" width="82.9" height="208" fill="transparent" class="tip-target" data-tip="定数段 15–16 · 已玩 5/105 · FC 1 · φ 0 · 平均达成率 77.7% · 平均准确率 94.63%" tabindex="0" role="img" aria-label="定数段 15–16 · 已玩 5/105 · FC 1 · φ 0 · 平均达成率 77.7% · 平均准确率 94.63%"/><path d="M 489.7 234.0 L 489.7 76.5 Q 489.7 72.5 493.7 72.5 L 509.7 72.5 Q 513.7 72.5 513.7 76.5 L 513.7 234.0 Z" fill="var(--series-1)"/><text x="501.7" y="65.5" text-anchor="middle" class="value-label">77.7</text><text x="584.6" y="262" text-anchor="middle" class="axis-label small">16+</text><rect x="543.1" y="26" width="82.9" height="208" fill="transparent" class="tip-target" data-tip="定数段 16+ · 已玩 7/86 · FC 0 · φ 0 · 平均达成率 59.6% · 平均准确率 89.58%" tabindex="0" role="img" aria-label="定数段 16+ · 已玩 7/86 · FC 0 · φ 0 · 平均达成率 59.6% · 平均准确率 89.58%"/><path d="M 572.6 234.0 L 572.6 114.1 Q 572.6 110.1 576.6 110.1 L 592.6 110.1 Q 596.6 110.1 596.6 114.1 L 596.6 234.0 Z" fill="var(--series-1)"/><text x="584.6" y="103.1" text-anchor="middle" class="value-label">59.6</text></svg>
+    <details><summary>查看数据表</summary><div class="table-wrap"><table class="data"><thead><tr><th>定数段</th><th class="num">谱面总数</th><th class="num">已游玩</th><th class="num">FC</th><th class="num">φ</th><th class="num">平均准确率</th><th class="num">平均达成率</th><th class="num">最高单曲 RKS</th></tr></thead><tbody><tr><td>≤10</td><td class="num">478</td><td class="num">201</td><td class="num">178</td><td class="num">65</td><td class="num">99.79%</td><td class="num">99.1%</td><td class="num">9.956</td></tr><tr><td>10–12</td><td class="num">143</td><td class="num">128</td><td class="num">108</td><td class="num">34</td><td class="num">99.71%</td><td class="num">98.7%</td><td class="num">12.000</td></tr><tr><td>12–13</td><td class="num">59</td><td class="num">41</td><td class="num">38</td><td class="num">12</td><td class="num">99.67%</td><td class="num">98.5%</td><td class="num">13.000</td></tr><tr><td>13–14</td><td class="num">81</td><td class="num">47</td><td class="num">40</td><td class="num">9</td><td class="num">99.11%</td><td class="num">96.1%</td><td class="num">13.800</td></tr><tr><td>14–15</td><td class="num">103</td><td class="num">19</td><td class="num">13</td><td class="num">0</td><td class="num">98.23%</td><td class="num">92.3%</td><td class="num">13.867</td></tr><tr><td>15–16</td><td class="num">105</td><td class="num">5</td><td class="num">1</td><td class="num">0</td><td class="num">94.63%</td><td class="num">77.7%</td><td class="num">12.523</td></tr><tr><td>16+</td><td class="num">86</td><td class="num">7</td><td class="num">0</td><td class="num">0</td><td class="num">89.58%</td><td class="num">59.6%</td><td class="num">10.967</td></tr></tbody></table></div></details>
+  </section>
+
+  <section class="card">
+    <h2>曲包表现排行</h2>
+    <p class="sub">只统计游玩谱面数 ≥ 3 的曲包，按「平均单曲 RKS」从高到低排列；虚线是你的当前 RKS，柱子越过虚线说明这个曲包是你的舒适区。</p>
+    <svg class="chart" viewBox="0 0 660 384" role="group" aria-label="曲包表现排行条形图"><line x1="178.0" y1="26" x2="178.0" y2="350.0" stroke="var(--grid)" stroke-width="1"/><text x="178.0" y="368.0" text-anchor="middle" class="tick">0</text><line x1="234.0" y1="26" x2="234.0" y2="350.0" stroke="var(--grid)" stroke-width="1"/><text x="234.0" y="368.0" text-anchor="middle" class="tick">2</text><line x1="290.0" y1="26" x2="290.0" y2="350.0" stroke="var(--grid)" stroke-width="1"/><text x="290.0" y="368.0" text-anchor="middle" class="tick">4</text><line x1="346.0" y1="26" x2="346.0" y2="350.0" stroke="var(--grid)" stroke-width="1"/><text x="346.0" y="368.0" text-anchor="middle" class="tick">6</text><line x1="402.0" y1="26" x2="402.0" y2="350.0" stroke="var(--grid)" stroke-width="1"/><text x="402.0" y="368.0" text-anchor="middle" class="tick">8</text><line x1="458.1" y1="26" x2="458.1" y2="350.0" stroke="var(--grid)" stroke-width="1"/><text x="458.1" y="368.0" text-anchor="middle" class="tick">10</text><line x1="514.1" y1="26" x2="514.1" y2="350.0" stroke="var(--grid)" stroke-width="1"/><text x="514.1" y="368.0" text-anchor="middle" class="tick">12</text><line x1="570.1" y1="26" x2="570.1" y2="350.0" stroke="var(--grid)" stroke-width="1"/><text x="570.1" y="368.0" text-anchor="middle" class="tick">14</text><line x1="178" y1="26" x2="178" y2="350.0" stroke="var(--axis)" stroke-width="1"/><line x1="558.0" y1="20" x2="558.0" y2="352.0" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="6 4"/><text x="552.0" y="16.0" text-anchor="end" class="ref-label">当前 RKS 13.57</text><text x="168" y="50.0" text-anchor="end" class="axis-label small">CHUNITHM 精选集</text><path d="M 178.0 37.0 L 510.5 37.0 Q 514.5 37.0 514.5 41.0 L 514.5 51.0 Q 514.5 55.0 510.5 55.0 L 178.0 55.0 Z" fill="var(--series-1)"/><text x="520.5" y="50.0" class="value-label">12.02</text><rect x="0" y="30.0" width="660" height="32" fill="transparent" class="tip-target" data-tip="Chapter Ex-CHUNITHM 精选集 · 平均单曲 RKS 12.02（较当前 RKS -1.55）· 已玩 5/16 · 平均达成率 97.2% · FC/φ 5/5 · φ 2" tabindex="0" role="img" aria-label="Chapter Ex-CHUNITHM 精选集 · 平均单曲 RKS 12.02（较当前 RKS -1.55）· 已玩 5/16 · 平均达成率 97.2% · FC/φ 5/5 · φ 2"/><text x="168" y="82.0" text-anchor="end" class="axis-label small">TAKUMI³ 精选集</text><path d="M 178.0 69.0 L 496.8 69.0 Q 500.8 69.0 500.8 73.0 L 500.8 83.0 Q 500.8 87.0 496.8 87.0 L 178.0 87.0 Z" fill="var(--series-1)"/><text x="506.8" y="82.0" class="value-label">11.53</text><rect x="0" y="62.0" width="660" height="32" fill="transparent" class="tip-target" data-tip="Chapter Ex-TAKUMI³ 精选集 · 平均单曲 RKS 11.53（较当前 RKS -2.04）· 已玩 3/10 · 平均达成率 98.6% · FC/φ 3/3 · φ 1" tabindex="0" role="img" aria-label="Chapter Ex-TAKUMI³ 精选集 · 平均单曲 RKS 11.53（较当前 RKS -2.04）· 已玩 3/10 · 平均达成率 98.6% · FC/φ 3/3 · φ 1"/><text x="168" y="114.0" text-anchor="end" class="axis-label small">WAVEAT 精选集</text><path d="M 178.0 101.0 L 493.0 101.0 Q 497.0 101.0 497.0 105.0 L 497.0 115.0 Q 497.0 119.0 493.0 119.0 L 178.0 119.0 Z" fill="var(--series-1)"/><text x="503.0" y="114.0" class="value-label">11.39</text><rect x="0" y="94.0" width="660" height="32" fill="transparent" class="tip-target" data-tip="Chapter Ex-WAVEAT 精选集 · 平均单曲 RKS 11.39（较当前 RKS -2.18）· 已玩 4/13 · 平均达成率 99.9% · FC/φ 4/4 · φ 3" tabindex="0" role="img" aria-label="Chapter Ex-WAVEAT 精选集 · 平均单曲 RKS 11.39（较当前 RKS -2.18）· 已玩 4/13 · 平均达成率 99.9% · FC/φ 4/4 · φ 3"/><text x="168" y="146.0" text-anchor="end" class="axis-label small">8 凌日潮汐</text><path d="M 178.0 133.0 L 479.8 133.0 Q 483.8 133.0 483.8 137.0 L 483.8 147.0 Q 483.8 151.0 479.8 151.0 L 178.0 151.0 Z" fill="var(--series-1)"/><text x="489.8" y="146.0" class="value-label">10.92</text><rect x="0" y="126.0" width="660" height="32" fill="transparent" class="tip-target" data-tip="Chapter 8 凌日潮汐 · 平均单曲 RKS 10.92（较当前 RKS -2.65）· 已玩 6/20 · 平均达成率 98.9% · FC/φ 3/6 · φ 2" tabindex="0" role="img" aria-label="Chapter 8 凌日潮汐 · 平均单曲 RKS 10.92（较当前 RKS -2.65）· 已玩 6/20 · 平均达成率 98.9% · FC/φ 3/6 · φ 2"/><text x="168" y="178.0" text-anchor="end" class="axis-label small">极星卫</text><path d="M 178.0 165.0 L 479.6 165.0 Q 483.6 165.0 483.6 169.0 L 483.6 179.0 Q 483.6 183.0 479.6 183.0 L 178.0 183.0 Z" fill="var(--series-1)"/><text x="489.6" y="178.0" class="value-label">10.91</text><rect x="0" y="158.0" width="660" height="32" fill="transparent" class="tip-target" data-tip="极星卫 · 平均单曲 RKS 10.91（较当前 RKS -2.66）· 已玩 5/17 · 平均达成率 92.1% · FC/φ 3/5 · φ 1" tabindex="0" role="img" aria-label="极星卫 · 平均单曲 RKS 10.91（较当前 RKS -2.66）· 已玩 5/17 · 平均达成率 92.1% · FC/φ 3/5 · φ 1"/><text x="168" y="210.0" text-anchor="end" class="axis-label small">3 盗乐行</text><path d="M 178.0 197.0 L 474.9 197.0 Q 478.9 197.0 478.9 201.0 L 478.9 211.0 Q 478.9 215.0 474.9 215.0 L 178.0 215.0 Z" fill="var(--series-1)"/><text x="484.9" y="210.0" class="value-label">10.74</text><rect x="0" y="190.0" width="660" height="32" fill="transparent" class="tip-target" data-tip="Side Story 3 盗乐行 · 平均单曲 RKS 10.74（较当前 RKS -2.82）· 已玩 4/17 · 平均达成率 98.7% · FC/φ 4/4 · φ 0" tabindex="0" role="img" aria-label="Side Story 3 盗乐行 · 平均单曲 RKS 10.74（较当前 RKS -2.82）· 已玩 4/17 · 平均达成率 98.7% · FC/φ 4/4 · φ 0"/><text x="168" y="242.0" text-anchor="end" class="axis-label small">1 忘忧宫</text><path d="M 178.0 229.0 L 472.8 229.0 Q 476.8 229.0 476.8 233.0 L 476.8 243.0 Q 476.8 247.0 472.8 247.0 L 178.0 247.0 Z" fill="var(--series-1)"/><text x="482.8" y="242.0" class="value-label">10.67</text><rect x="0" y="222.0" width="660" height="32" fill="transparent" class="tip-target" data-tip="Side Story 1 忘忧宫 · 平均单曲 RKS 10.67（较当前 RKS -2.90）· 已玩 7/17 · 平均达成率 94.5% · FC/φ 5/7 · φ 3" tabindex="0" role="img" aria-label="Side Story 1 忘忧宫 · 平均单曲 RKS 10.67（较当前 RKS -2.90）· 已玩 7/17 · 平均达成率 94.5% · FC/φ 5/7 · φ 3"/><text x="168" y="274.0" text-anchor="end" class="axis-label small">KALPA 精选集</text><path d="M 178.0 261.0 L 466.7 261.0 Q 470.7 261.0 470.7 265.0 L 470.7 275.0 Q 470.7 279.0 466.7 279.0 L 178.0 279.0 Z" fill="var(--series-1)"/><text x="476.7" y="274.0" class="value-label">10.45</text><rect x="0" y="254.0" width="660" height="32" fill="transparent" class="tip-target" data-tip="Chapter Ex-KALPA 精选集 · 平均单曲 RKS 10.45（较当前 RKS -3.12）· 已玩 10/25 · 平均达成率 97.9% · FC/φ 6/10 · φ 2" tabindex="0" role="img" aria-label="Chapter Ex-KALPA 精选集 · 平均单曲 RKS 10.45（较当前 RKS -3.12）· 已玩 10/25 · 平均达成率 97.9% · FC/φ 6/10 · φ 2"/><text x="168" y="306.0" text-anchor="end" class="axis-label small">Muse Dash 精选集</text><path d="M 178.0 293.0 L 456.1 293.0 Q 460.1 293.0 460.1 297.0 L 460.1 307.0 Q 460.1 311.0 456.1 311.0 L 178.0 311.0 Z" fill="var(--series-1)"/><text x="466.1" y="306.0" class="value-label">10.07</text><rect x="0" y="286.0" width="660" height="32" fill="transparent" class="tip-target" data-tip="Chapter Ex-Muse Dash 精选集 · 平均单曲 RKS 10.07（较当前 RKS -3.49）· 已玩 6/10 · 平均达成率 91.8% · FC/φ 4/6 · φ 1" tabindex="0" role="img" aria-label="Chapter Ex-Muse Dash 精选集 · 平均单曲 RKS 10.07（较当前 RKS -3.49）· 已玩 6/10 · 平均达成率 91.8% · FC/φ 4/6 · φ 1"/><text x="168" y="338.0" text-anchor="end" class="axis-label small">OverRapid 精选集</text><path d="M 178.0 325.0 L 455.0 325.0 Q 459.0 325.0 459.0 329.0 L 459.0 339.0 Q 459.0 343.0 455.0 343.0 L 178.0 343.0 Z" fill="var(--series-1)"/><text x="465.0" y="338.0" class="value-label">10.03</text><rect x="0" y="318.0" width="660" height="32" fill="transparent" class="tip-target" data-tip="Chapter Ex-OverRapid 精选集 · 平均单曲 RKS 10.03（较当前 RKS -3.54）· 已玩 8/18 · 平均达成率 98.9% · FC/φ 8/8 · φ 4" tabindex="0" role="img" aria-label="Chapter Ex-OverRapid 精选集 · 平均单曲 RKS 10.03（较当前 RKS -3.54）· 已玩 8/18 · 平均达成率 98.9% · FC/φ 8/8 · φ 4"/></svg>
+    <div class="note-box"><b>最擅长的曲包：Chapter Ex-CHUNITHM 精选集</b> —— 已玩 5 个谱面，平均单曲 RKS 12.02（比当前 RKS 高 -1.55），平均达成率 97.2%。<br><b>相对薄弱的曲包：Chapter Ex-Paradigm: Reboot 精选集</b> —— 已玩 5 个谱面，平均单曲 RKS 6.85（比当前 RKS -6.72），平均达成率 99.3%，可以多花点时间。</div>
+    <details><summary>查看全部曲包数据表</summary><div class="table-wrap"><table class="data"><thead><tr><th>曲包</th><th class="num">已玩/总数</th><th class="num">平均定数</th><th class="num">平均达成率</th><th class="num">平均准确率</th><th class="num">FC/已玩</th><th class="num">φ</th><th class="num">平均单曲 RKS</th><th class="num">较当前 RKS</th></tr></thead><tbody><tr><td>Chapter Ex-CHUNITHM 精选集</td><td class="num">5/16</td><td class="num">12.40</td><td class="num">97.2%</td><td class="num">99.35%</td><td class="num">5/5</td><td class="num">2</td><td class="num">12.02</td><td class="num">-1.55</td></tr><tr><td>Chapter Ex-TAKUMI³ 精选集</td><td class="num">3/10</td><td class="num">11.70</td><td class="num">98.6%</td><td class="num">99.68%</td><td class="num">3/3</td><td class="num">1</td><td class="num">11.53</td><td class="num">-2.04</td></tr><tr><td>Chapter Ex-WAVEAT 精选集</td><td class="num">4/13</td><td class="num">11.40</td><td class="num">99.9%</td><td class="num">99.97%</td><td class="num">4/4</td><td class="num">3</td><td class="num">11.39</td><td class="num">-2.18</td></tr><tr><td>Chapter 8 凌日潮汐</td><td class="num">6/20</td><td class="num">11.03</td><td class="num">98.9%</td><td class="num">99.75%</td><td class="num">3/6</td><td class="num">2</td><td class="num">10.92</td><td class="num">-2.65</td></tr><tr><td>极星卫</td><td class="num">5/17</td><td class="num">12.14</td><td class="num">92.1%</td><td class="num">98.06%</td><td class="num">3/5</td><td class="num">1</td><td class="num">10.91</td><td class="num">-2.66</td></tr><tr><td>Side Story 3 盗乐行</td><td class="num">4/17</td><td class="num">10.90</td><td class="num">98.7%</td><td class="num">99.70%</td><td class="num">4/4</td><td class="num">0</td><td class="num">10.74</td><td class="num">-2.82</td></tr><tr><td>Side Story 1 忘忧宫</td><td class="num">7/17</td><td class="num">11.53</td><td class="num">94.5%</td><td class="num">98.65%</td><td class="num">5/7</td><td class="num">3</td><td class="num">10.67</td><td class="num">-2.90</td></tr><tr><td>Chapter Ex-KALPA 精选集</td><td class="num">10/25</td><td class="num">10.70</td><td class="num">97.9%</td><td class="num">99.51%</td><td class="num">6/10</td><td class="num">2</td><td class="num">10.45</td><td class="num">-3.12</td></tr><tr><td>Chapter Ex-Muse Dash 精选集</td><td class="num">6/10</td><td class="num">11.30</td><td class="num">91.8%</td><td class="num">98.02%</td><td class="num">4/6</td><td class="num">1</td><td class="num">10.07</td><td class="num">-3.49</td></tr><tr><td>Chapter Ex-OverRapid 精选集</td><td class="num">8/18</td><td class="num">10.16</td><td class="num">98.9%</td><td class="num">99.76%</td><td class="num">8/8</td><td class="num">4</td><td class="num">10.03</td><td class="num">-3.54</td></tr><tr><td>Chapter 6 方舟蜃景</td><td class="num">8/19</td><td class="num">10.70</td><td class="num">94.6%</td><td class="num">98.71%</td><td class="num">6/8</td><td class="num">1</td><td class="num">9.94</td><td class="num">-3.63</td></tr><tr><td>Side Story 4 无相乡</td><td class="num">6/20</td><td class="num">10.07</td><td class="num">98.7%</td><td class="num">99.69%</td><td class="num">6/6</td><td class="num">3</td><td class="num">9.89</td><td class="num">-3.68</td></tr><tr><td>未归类</td><td class="num">23/73</td><td class="num">10.74</td><td class="num">94.1%</td><td class="num">98.45%</td><td class="num">17/23</td><td class="num">9</td><td class="num">9.79</td><td class="num">-3.78</td></tr><tr><td>Chapter Ex-maimai 精选集</td><td class="num">5/14</td><td class="num">9.78</td><td class="num">99.0%</td><td class="num">99.78%</td><td class="num">5/5</td><td class="num">2</td><td class="num">9.65</td><td class="num">-3.92</td></tr><tr><td>Chapter Legacy 过去的章节</td><td class="num">26/61</td><td class="num">9.82</td><td class="num">98.4%</td><td class="num">99.63%</td><td class="num">23/26</td><td class="num">7</td><td class="num">9.64</td><td class="num">-3.93</td></tr><tr><td>单曲精选集</td><td class="num">211/439</td><td class="num">9.93</td><td class="num">97.6%</td><td class="num">99.45%</td><td class="num">178/211</td><td class="num">45</td><td class="num">9.64</td><td class="num">-3.93</td></tr><tr><td>Chapter Ex-Rising Sun Traxx</td><td class="num">5/15</td><td class="num">9.74</td><td class="num">98.6%</td><td class="num">99.69%</td><td class="num">5/5</td><td class="num">3</td><td class="num">9.61</td><td class="num">-3.96</td></tr><tr><td>Chapter 5 霓虹灯牌</td><td class="num">13/23</td><td class="num">9.77</td><td class="num">97.6%</td><td class="num">99.44%</td><td class="num">12/13</td><td class="num">5</td><td class="num">9.42</td><td class="num">-4.15</td></tr><tr><td>Chapter Ex-SHINOBI SLASH 精选集</td><td class="num">4/9</td><td class="num">9.45</td><td class="num">99.5%</td><td class="num">99.88%</td><td class="num">4/4</td><td class="num">0</td><td class="num">9.40</td><td class="num">-4.17</td></tr><tr><td>Side Story 2 弭刻日</td><td class="num">8/20</td><td class="num">9.24</td><td class="num">99.0%</td><td class="num">99.76%</td><td class="num">6/8</td><td class="num">0</td><td class="num">9.13</td><td class="num">-4.44</td></tr><tr><td>Chapter Ex-EGTS 精选集</td><td class="num">9/19</td><td class="num">10.04</td><td class="num">93.6%</td><td class="num">98.41%</td><td class="num">6/9</td><td class="num">1</td><td class="num">9.08</td><td class="num">-4.49</td></tr><tr><td>Chapter Ex-Rotaeno 精选集</td><td class="num">9/19</td><td class="num">9.17</td><td class="num">98.1%</td><td class="num">99.57%</td><td class="num">8/9</td><td class="num">0</td><td class="num">8.99</td><td class="num">-4.58</td></tr><tr><td>Chapter Ex-HyuN 精选集</td><td class="num">5/9</td><td class="num">8.96</td><td class="num">98.5%</td><td class="num">99.67%</td><td class="num">5/5</td><td class="num">1</td><td class="num">8.79</td><td class="num">-4.78</td></tr><tr><td>Chapter Ex-茶鸣拾贰律 精选集</td><td class="num">5/12</td><td class="num">8.70</td><td class="num">99.2%</td><td class="num">99.82%</td><td class="num">4/5</td><td class="num">2</td><td class="num">8.60</td><td class="num">-4.97</td></tr><tr><td>Chapter Ex-CYTUS II 精选集</td><td class="num">7/19</td><td class="num">8.69</td><td class="num">98.5%</td><td class="num">99.67%</td><td class="num">5/7</td><td class="num">2</td><td class="num">8.54</td><td class="num">-5.02</td></tr><tr><td>Chapter Ex-Lanota 精选集</td><td class="num">9/17</td><td class="num">8.79</td><td class="num">98.0%</td><td class="num">99.53%</td><td class="num">9/9</td><td class="num">5</td><td class="num">8.54</td><td class="num">-5.03</td></tr><tr><td>Chapter 7 时钟链接</td><td class="num">5/19</td><td class="num">8.74</td><td class="num">98.3%</td><td class="num">99.61%</td><td class="num">4/5</td><td class="num">1</td><td class="num">8.54</td><td class="num">-5.03</td></tr><tr><td>Chapter Ex-Immaculée Sekai 精选集</td><td class="num">4/9</td><td class="num">8.57</td><td class="num">99.2%</td><td class="num">99.81%</td><td class="num">2/4</td><td class="num">2</td><td class="num">8.52</td><td class="num">-5.05</td></tr><tr><td>Chapter Ex-Liminality 精选集</td><td class="num">4/10</td><td class="num">8.60</td><td class="num">97.8%</td><td class="num">99.50%</td><td class="num">4/4</td><td class="num">1</td><td class="num">8.39</td><td class="num">-5.18</td></tr><tr><td>Chapter Ex-GOOD 精选集</td><td class="num">7/15</td><td class="num">8.36</td><td class="num">98.4%</td><td class="num">99.64%</td><td class="num">7/7</td><td class="num">2</td><td class="num">8.20</td><td class="num">-5.37</td></tr><tr><td>Chapter Ex-节奏大师 精选集</td><td class="num">6/16</td><td class="num">7.95</td><td class="num">100.0%</td><td class="num">100.00%</td><td class="num">6/6</td><td class="num">6</td><td class="num">7.95</td><td class="num">-5.62</td></tr><tr><td>Chapter Ex-オンゲキ 精选集</td><td class="num">2/12</td><td class="num">7.90</td><td class="num">99.8%</td><td class="num">99.95%</td><td class="num">2/2</td><td class="num">1</td><td class="num">7.88</td><td class="num">-5.69</td></tr><tr><td>Chapter Ex-姜米條 精选集</td><td class="num">4/10</td><td class="num">7.55</td><td class="num">97.8%</td><td class="num">99.51%</td><td class="num">4/4</td><td class="num">1</td><td class="num">7.37</td><td class="num">-6.20</td></tr><tr><td>Chapter Ex-Paradigm: Reboot 精选集</td><td class="num">5/13</td><td class="num">6.90</td><td class="num">99.3%</td><td class="num">99.83%</td><td class="num">5/5</td><td class="num">1</td><td class="num">6.85</td><td class="num">-6.72</td></tr></tbody></table></div></details>
+  </section>
+
+  <section class="card">
+    <h2>练习推荐 · 今日 Top 10</h2>
+    <p class="sub">用你的成绩拟合「定数 → 达成率」个人曲线，为每个谱面估算现实可达的目标准确率，并精确重算 RKS 得到「预计 RKS 提升」；
+    排名综合了预计提升与当前最弱维度。全部 468 条推荐已导出为 CSV / Markdown。</p>
+    <div class="table-wrap"><table class="data rec-table"><thead><tr><th class="num">#</th><th>类别</th><th>曲目</th><th>难度 / 定数</th><th>当前</th><th>目标</th><th class="num">预计 RKS</th><th>推荐理由</th></tr></thead><tbody><tr><td class="num">1</td><td><span class="cat-tag">收歌·冲φ</span></td><td class="song-cell"><span class="song-title">Komplexe</span><span class="song-sub">雄之助 feat. Sennzai</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 14.3</b></span></td><td><b>99.10%</b> <span class="muted">V</span></td><td class="target-cell">推至 φ（100%）</td><td class="num"><b class="gain">+0.053</b></td><td class="reason-cell">达成率 96.0%（准确率 99.10%），距 φ 只差 0.90%；收下 φ 可 +0.053 RKS</td></tr><tr><td class="num">2</td><td><span class="cat-tag">收歌·冲φ</span></td><td class="song-cell"><span class="song-title">ストレイソウル・アラウンド</span> <a class="guide-link" href="https://www.bilibili.com/video/BV1jK411h7LT" target="_blank" rel="noopener noreferrer">攻略</a><span class="song-sub">みーに</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 14.3</b></span></td><td><b>99.10%</b> <span class="muted">V</span></td><td class="target-cell">推至 φ（100%）</td><td class="num"><b class="gain">+0.053</b></td><td class="reason-cell">达成率 96.0%（准确率 99.10%），距 φ 只差 0.90%；收下 φ 可 +0.053 RKS</td></tr><tr><td class="num">3</td><td><span class="cat-tag">收歌·冲φ</span></td><td class="song-cell"><span class="song-title">Break Over</span><span class="song-sub">K-forest</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 14.1</b></span></td><td><b>98.97%</b> <span class="muted">V</span></td><td class="target-cell">推至 φ（100%）</td><td class="num"><b class="gain">+0.047</b></td><td class="reason-cell">达成率 95.5%（准确率 98.97%），且尚未 FC，距 φ 只差 1.03%；收下 φ 可 +0.047 RKS</td></tr><tr><td class="num">4</td><td><span class="cat-tag">收歌·冲φ</span></td><td class="song-cell"><span class="song-title">Apocalyptic</span><span class="song-sub">Z ClaxX &amp; SumaiLight</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 14.1</b></span></td><td><b>98.98%</b> <span class="muted">V</span></td><td class="target-cell">推至 φ（100%）</td><td class="num"><b class="gain">+0.047</b></td><td class="reason-cell">达成率 95.5%（准确率 98.98%），距 φ 只差 1.02%；收下 φ 可 +0.047 RKS</td></tr><tr><td class="num">5</td><td><span class="cat-tag">收歌·冲φ</span></td><td class="song-cell"><span class="song-title">Khronostasis Katharsis</span><span class="song-sub">Halv</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 14.0</b></span></td><td><b>99.13%</b> <span class="muted">V</span></td><td class="target-cell">推至 φ（100%）</td><td class="num"><b class="gain">+0.037</b></td><td class="reason-cell">达成率 96.2%（准确率 99.13%），距 φ 只差 0.87%；收下 φ 可 +0.037 RKS</td></tr><tr><td class="num">6</td><td><span class="cat-tag">收歌·冲φ</span></td><td class="song-cell"><span class="song-title">Kirakira Noel Story!!</span><span class="song-sub">Reku Mochizuki</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 14.2</b></span></td><td><b>99.47%</b> <span class="muted">V</span></td><td class="target-cell">推至 φ（100%）</td><td class="num"><b class="gain">+0.037</b></td><td class="reason-cell">达成率 97.7%（准确率 99.47%），距 φ 只差 0.53%；收下 φ 可 +0.037 RKS</td></tr><tr><td class="num">7</td><td><span class="cat-tag">收歌·冲φ</span></td><td class="song-cell"><span class="song-title">Bonus Time</span><span class="song-sub">Megalo_PaleWhite</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 13.8</b></span></td><td><b>98.83%</b> <span class="muted">V</span></td><td class="target-cell">推至 φ（100%）</td><td class="num"><b class="gain">+0.030</b></td><td class="reason-cell">达成率 94.9%（准确率 98.83%），距 φ 只差 1.17%；收下 φ 可 +0.030 RKS</td></tr><tr><td class="num">8</td><td><span class="cat-tag">收歌·冲φ</span></td><td class="song-cell"><span class="song-title">Dreamland</span><span class="song-sub">z1on &amp; kyrrin</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 13.6</b></span></td><td><b>99.11%</b> <span class="muted">V</span></td><td class="target-cell">推至 φ（100%）</td><td class="num"><b class="gain">+0.020</b></td><td class="reason-cell">达成率 96.1%（准确率 99.11%），距 φ 只差 0.89%；收下 φ 可 +0.020 RKS</td></tr><tr><td class="num">9</td><td><span class="cat-tag">收歌·冲φ</span></td><td class="song-cell"><span class="song-title">宇宙残骸少女 (Cosmic Dusty Girl)</span><span class="song-sub">辻原一郎</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 13.7</b></span></td><td><b>99.40%</b> <span class="muted">V</span></td><td class="target-cell">推至 φ（100%）</td><td class="num"><b class="gain">+0.018</b></td><td class="reason-cell">达成率 97.4%（准确率 99.40%），且尚未 FC，距 φ 只差 0.60%；收下 φ 可 +0.018 RKS</td></tr><tr><td class="num">10</td><td><span class="cat-tag">收歌·冲φ</span></td><td class="song-cell"><span class="song-title">Eternal Snow</span><span class="song-sub">Abyss Idols</span></td><td><span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 13.5</b></span></td><td><b>99.38%</b> <span class="muted">V</span></td><td class="target-cell">推至 φ（100%）</td><td class="num"><b class="gain">+0.015</b></td><td class="reason-cell">达成率 97.3%（准确率 99.38%），距 φ 只差 0.62%；收下 φ 可 +0.015 RKS</td></tr></tbody></table></div>
+    <div class="cat-grid"><div class="cat-card"><h3>收歌·冲φ <span>共 282 首</span></h3><ol><li><b>Komplexe</b> <span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 14.3</b></span><div class="li-meta">当前 99.10% → 推至 φ（100%） · <span class="gain">+0.053 RKS</span></div></li><li><b>ストレイソウル・アラウンド</b> <span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 14.3</b></span><div class="li-meta">当前 99.10% → 推至 φ（100%） · <span class="gain">+0.053 RKS</span></div></li><li><b>Break Over</b> <span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 14.1</b></span><div class="li-meta">当前 98.97% → 推至 φ（100%） · <span class="gain">+0.047 RKS</span></div></li></ol></div><div class="cat-card"><h3>推分·已玩谱面 <span>共 29 首</span></h3><ol><li><b>Dead Soul</b> <span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 14.4</b></span><div class="li-meta">当前 97.91% → 推至 98.4% · <span class="gain">+0.009 RKS</span></div></li><li><b>Resolver</b> <span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 14.4</b></span><div class="li-meta">当前 97.78% → 推至 98.4% · <span class="gain">+0.009 RKS</span></div></li><li><b>Find_Me</b> <span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 14.3</b></span><div class="li-meta">当前 98.09% → 推至 98.5% · <span class="gain">+0.009 RKS</span></div></li></ol></div><div class="cat-card"><h3>补池·同水平新曲 <span>共 60 首</span></h3><ol><li><b>GOODTEK</b> <span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 14.3</b></span><div class="li-meta">当前 未游玩 → 首通目标 98.5% · <span class="gain">+0.009 RKS</span></div></li><li><b>MOBILYS</b> <span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 14.3</b></span><div class="li-meta">当前 未游玩 → 首通目标 98.5% · <span class="gain">+0.009 RKS</span></div></li><li><b>NightTheater</b> <span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 14.3</b></span><div class="li-meta">当前 未游玩 → 首通目标 98.5% · <span class="gain">+0.009 RKS</span></div></li></ol></div><div class="cat-card"><h3>越级·高难挑战 <span>共 97 首</span></h3><ol><li><b>After Dawn</b> <span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 15.3</b></span><div class="li-meta">当前 未游玩 → 越级练习，目标 96.3% · <span class="muted">主要练手</span></div></li><li><b>Better Graphic Animation</b> <span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 15.3</b></span><div class="li-meta">当前 未游玩 → 越级练习，目标 96.3% · <span class="muted">主要练手</span></div></li><li><b>Diamond Dust</b> <span class="diff-badge"><i style="background:var(--diff-in)"></i>IN<b> 15.3</b></span><div class="li-meta">当前 未游玩 → 越级练习，目标 96.3% · <span class="muted">主要练手</span></div></li></ol></div></div>
+    <div class="note-box"><b>怎么用这份推荐：</b>每天开打前先挑 2~3 首「收歌·冲φ」热身，再练 2~3 首「推分 / 补池」曲目；
+    觉得枯燥时用「越级·高难挑战」换换口味。预计 RKS 提升只是基于个人曲线的估算，不代表保证。</div>
+  </section>
+
+  <footer>
+    <div>由 <b>phigros-analyzer v1.0.0</b> 生成 · 非官方工具，与 Pigeon Games 无关</div>
+    <div>曲目定数、曲包等数据整理自社区（phi-plugin / Phigros_Songinfo），版权归 Pigeon Games 及各曲师所有 · 本报告仅用于个人学习与练习参考</div>
+  </footer>
+</main>
+<div id="tooltip" role="tooltip"></div>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  var btn = document.getElementById('theme-toggle');
+  var saved = null;
+  try { saved = localStorage.getItem('phigros-analyzer-theme'); } catch (e) {}
+  if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+  function currentTheme() {
+    var attr = root.getAttribute('data-theme');
+    if (attr) return attr;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  }
+  function syncBtn() {
+    if (!btn) return;
+    btn.textContent = currentTheme() === 'dark' ? '切换到浅色' : '切换到深色';
+  }
+  if (btn) {
+    btn.addEventListener('click', function () {
+      var next = currentTheme() === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('phigros-analyzer-theme', next); } catch (e) {}
+      syncBtn();
+    });
+    syncBtn();
+  }
+
+  var tip = document.getElementById('tooltip');
+  if (!tip) return;
+  function place(x, y) {
+    var pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+    var left = x + pad, top = y + pad;
+    if (left + w > window.innerWidth - 8) left = x - w - pad;
+    if (top + h > window.innerHeight - 8) top = y - h - pad;
+    tip.style.left = Math.max(8, left) + 'px';
+    tip.style.top = Math.max(8, top) + 'px';
+  }
+  function show(el, x, y) {
+    var text = el.getAttribute('data-tip');
+    if (!text) return;
+    tip.textContent = text;
+    tip.classList.add('show');
+    place(x, y);
+  }
+  function hide() { tip.classList.remove('show'); }
+  var targets = document.querySelectorAll('[data-tip]');
+  for (var i = 0; i < targets.length; i++) {
+    (function (el) {
+      el.addEventListener('pointerenter', function (e) { show(el, e.clientX, e.clientY); });
+      el.addEventListener('pointermove', function (e) { show(el, e.clientX, e.clientY); });
+      el.addEventListener('pointerleave', hide);
+      el.addEventListener('focus', function () {
+        var r = el.getBoundingClientRect();
+        show(el, r.left + r.width / 2, r.top + r.height / 2);
+      });
+      el.addEventListener('blur', hide);
+    })(targets[i]);
+  }
+  window.addEventListener('scroll', hide, true);
+})();
+</script>
+</body>
+</html>
