@@ -6,7 +6,7 @@
 
 ![报告预览](docs/preview.png)
 
-在线预览（GitHub Pages，示例账号）：<https://你的用户名.github.io/phigros-analyzer/>（开启 Pages 后生效）
+在线预览（GitHub Pages，示例账号）：<https://mygainly.github.io/phigros-analyzer/>（仓库 Settings → Pages 把 Source 设为 “GitHub Actions” 后生效）
 
 ---
 
@@ -34,7 +34,7 @@
 需要 **Python 3.10+**，不需要安装任何第三方库。
 
 ```bash
-git clone https://github.com/<你的用户名>/phigros-analyzer.git
+git clone https://github.com/mygainly/phigros-analyzer.git
 cd phigros-analyzer
 
 # 1) 用示例账号预览效果（输出到 out/）
