@@ -49,6 +49,7 @@ def build_parser() -> argparse.ArgumentParser:
     tap.add_argument("--taptap", action="store_true", help="在终端里扫码登录 TapTap，从 Phigros 云端导入自己的存档")
     tap.add_argument("--region", choices=["china", "global"], default="china", help="TapTap 区服：china 国服（默认）/ global 国际服")
     tap.add_argument("--relogin", action="store_true", help="忽略本机保存的会话，强制重新扫码登录")
+    tap.add_argument("--lan", action="store_true", help="允许同一 Wi-Fi 下的手机（iPhone / Android）访问本机网页完成授权")
     tap.add_argument("--no-browser", action="store_true", help="不自动打开浏览器登录页（只打印链接，适合无图形界面）")
     tap.add_argument("--logout", action="store_true", help="清除本机保存的 TapTap 会话并退出")
 
@@ -122,7 +123,7 @@ def run(args: argparse.Namespace) -> int:
         from .webserver import serve_web
         try:
             return serve_web(db, out_dir, region=args.region, name=args.name,
-                             open_browser=not args.no_browser)
+                             open_browser=not args.no_browser, lan=args.lan)
         except taptap.TapTapError as exc:
             print(f"[错误] {exc}", file=sys.stderr)
             return 2

@@ -89,6 +89,17 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
 .foot { color: var(--ink-2); font-size: 12.5px; text-align: center; margin-top: 18px; line-height: 1.8; }
 .foot p { margin: 3px 0; }
 .foot a { color: var(--ink-2); }
+@media (max-width: 560px) {
+  .wrap { padding: 16px 12px 30px; }
+  .card { padding: 16px 14px; }
+  h1 { font-size: 18px; }
+  .logo { width: 40px; height: 40px; font-size: 19px; border-radius: 11px; }
+  .hero { font-size: 44px; }
+  .kpis { grid-template-columns: repeat(2, minmax(70px, 1fr)); }
+  .qr-row { flex-direction: column; align-items: flex-start; }
+  .qr-side { flex: 0 0 auto; min-width: 0; width: 100%; }
+  .actions .btn { flex: 1 1 auto; }
+}
 </style>
 </head>
 <body data-stage="detecting">

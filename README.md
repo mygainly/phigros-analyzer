@@ -53,7 +53,7 @@ python main.py examples/sample_scores.json -o out
 python main.py --logout
 ```
 
-Windows 上如果 `python` 不可用，可以试试 `py main.py ...`；或者直接**双击项目目录里的 `start_taptap.bat`**，它会自动执行 `python main.py --taptap --web -o out`，打开本地网页授权界面。
+Windows 上如果 `python` 不可用，可以试试 `py main.py ...`；或者直接**双击项目目录里的 `start_taptap.bat`**，它会自动执行 `python main.py --taptap --web --lan -o out`，打开本地网页授权界面（同时开启局域网访问，方便用 iPhone / Android 手机授权）。
 
 ### 命令行参数
 
@@ -66,6 +66,7 @@ Windows 上如果 `python` 不可用，可以试试 `py main.py ...`；或者直
 | `--taptap` | 在终端里发起 TapTap 扫码登录，从 Phigros 云端导入自己的存档 |
 | `--region {china,global}` | TapTap 区服：`china` 国服（默认）/ `global` 国际服 |
 | `--relogin` | 忽略本机保存的会话，强制重新扫码登录（终端模式） |
+| `--lan` | 配合 `--web`：允许同一 Wi-Fi 下的手机（iPhone / Android）访问本机授权页面，电脑页面会显示手机访问二维码 |
 | `--no-browser` | 不自动打开浏览器（`--web` 时改为只打印本地页面地址；终端模式只打印链接和验证码） |
 | `--logout` | 清除本机保存的 TapTap 会话并退出 |
 | `--name 名称` | 显示在报告里的玩家名（默认使用 TapTap 昵称 / 存档内信息，可用它覆盖） |
@@ -108,6 +109,15 @@ python main.py --web
 4. 完成后页面直接显示 RKS、账号画像、优势 / 短板与今日推荐 Top 5，并提供「打开完整报告」「下载推荐 CSV / Markdown」按钮；文件同时保存在 `out/` 目录
 
 分析完成后页面底部还有「直接授权登录」和「显示二维码授权」两个按钮：前者在新标签页直接打开 TapTap 授权页，后者在当前页面显示二维码，用来切换 TapTap 账号或重新授权。页面上的「重新获取二维码」可刷新过期二维码，「关闭本地服务」或终端里按 `Ctrl+C` 结束服务。
+
+**用 iPhone / Android 手机授权**（`--lan`）：
+
+1. 双击 `start_taptap.bat`（或运行 `python main.py --web --lan`），电脑和手机连接**同一个 Wi-Fi**
+2. 电脑页面会多出「用手机（iPhone / Android）授权」卡片：用 **iPhone 相机 / 安卓相机扫上面的二维码**，或在手机浏览器输入卡片上的地址（形如 `http://192.168.x.x:8765/`）
+3. 手机打开的是适配了窄屏的授权页：点 **「直接授权登录」**，在手机 Safari / 浏览器里用手机号或 TapTap 账号登录并确认授权即可，电脑上的页面状态会自动同步
+4. 首次使用如果 Windows 防火墙弹出提示，请点「允许访问」（只允许专用/家庭网络即可）
+
+> 安全提示：`--lan` 会让同一局域网内的设备可以访问本机授权页（页面只包含登录状态与分析摘要，不包含会话令牌）；在公共 Wi-Fi 下建议不加 `--lan`，用回本机 `127.0.0.1` 授权即可。
 
 **GitHub Pages 授权入口页**：也可以直接打开 <https://mygainly.github.io/phigros-analyzer/>。
 - 如果本机工具（`start_taptap.bat` / `python main.py --web`）正在运行，页面会自动检测到 `127.0.0.1:8765` 并接管完整授权界面：二维码、「直接授权登录」、分析结果都在这个网页里显示，本机服务已为本仓库的 Pages 来源开启跨域授权
@@ -237,7 +247,7 @@ phigros-analyzer/
 │  ├─ sample_scores.json       # 成绩 JSON 格式示例
 │  └─ demo_save.zip            # 合成的示例备份存档（加密 zip）
 ├─ tools/build_song_db.py      # 合并原始曲目资料生成 data/songs.json
-├─ tests/                      # 单元测试（标准库 unittest，102 个用例）
+├─ tests/                      # 单元测试（标准库 unittest，104 个用例）
 ├─ docs/                       # GitHub Pages：index.html 授权入口页、demo.html 示例报告、qrcode.min.js
 └─ .github/workflows/          # CI 测试 + Pages 部署
 ```

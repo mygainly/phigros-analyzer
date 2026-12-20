@@ -406,6 +406,26 @@ class TestWebServer(WebUITestBase):
         status, _, _ = request(base + "/api/shutdown", method="POST")
         self.assertEqual(status, 200)
 
+    def test_lan_url_and_phone_card(self):
+        taptap.save_session("china", "SESS", nickname="Web玩家")
+        manager = self.make_manager([FakeClient(self.zip_bytes)])
+        httpd = create_server(manager, port=0, lan_url="http://192.168.0.5:8765/")
+        thread = threading.Thread(target=httpd.serve_forever, kwargs={"poll_interval": 0.05}, daemon=True)
+        thread.start()
+        self.addCleanup(lambda: (httpd.shutdown(), httpd.server_close(), thread.join(timeout=2)))
+        base = f"http://127.0.0.1:{httpd.server_address[1]}"
+        manager.start(relogin=False)
+        status, body, _ = self.get(base + "/api/state")
+        state = json.loads(body)
+        self.assertEqual(state.get("lan_url"), "http://192.168.0.5:8765/")
+        status, body, _ = self.get(base + "/")
+        page = body.decode("utf-8")
+        self.assertIn("用手机（iPhone / Android）授权", page)
+        self.assertIn('id="lan-card"', page)
+        self.assertIn('id="lan-qr"', page)
+        self.assertIn("max-width: 560px", page)   # 手机浏览器适配样式
+        wait_for(lambda: manager.snapshot()["stage"] == "done")
+
     def test_static_whitelist_and_404(self):
         manager = self.make_manager([FakeClient(self.zip_bytes)])
         httpd, base = self.start_server(manager)

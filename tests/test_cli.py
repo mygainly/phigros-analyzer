@@ -137,6 +137,20 @@ class TestCli(unittest.TestCase):
             self.assertEqual(code, 2)
             self.assertIn("二维码已过期", err)
 
+    def test_web_mode_passes_lan_flag(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch("phigros_analyzer.webserver.serve_web", return_value=0) as patched:
+                code, out, err = self.run_cli(["--web", "--lan", "--no-browser", "-o", tmp])
+            self.assertEqual(code, 0, err)
+            kwargs = patched.call_args.kwargs
+            self.assertTrue(kwargs["lan"])
+            self.assertFalse(kwargs["open_browser"])
+            self.assertEqual(kwargs["region"], "china")
+            with mock.patch("phigros_analyzer.webserver.serve_web", return_value=0) as patched:
+                code, out, err = self.run_cli(["--web", "-o", tmp])
+            self.assertEqual(code, 0, err)
+            self.assertFalse(patched.call_args.kwargs["lan"])
+
     def test_taptap_conflicts_with_input_and_demo(self):
         code, out, err = self.run_cli(["--taptap", "--demo"])
         self.assertEqual(code, 2)

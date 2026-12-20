@@ -18,6 +18,7 @@ HTTP 接口（仅供本地页面使用）：
 from __future__ import annotations
 
 import json
+import socket
 import threading
 import time
 import webbrowser
@@ -328,7 +329,11 @@ def make_handler(manager: ImportManager, out_dir: Path, server_ref: dict):
             if path in ("/", "/index.html"):
                 self._send(200, PAGE_HTML.encode("utf-8"), "text/html; charset=utf-8")
             elif path == "/api/state":
-                self._json(200, manager.snapshot())
+                state = manager.snapshot()
+                current_lan_url = server_ref.get("lan_url") or ""
+                if current_lan_url:
+                    state["lan_url"] = current_lan_url
+                self._json(200, state)
             elif path.startswith("/static/"):
                 name = path[len("/static/"):]
                 if name in _ALLOWED_STATIC:
@@ -406,9 +411,10 @@ def make_handler(manager: ImportManager, out_dir: Path, server_ref: dict):
     return Handler
 
 
-def create_server(manager: ImportManager, host: str = "127.0.0.1", port: int = 0) -> ThreadingHTTPServer:
+def create_server(manager: ImportManager, host: str = "127.0.0.1", port: int = 0,
+                  lan_url: str = "") -> ThreadingHTTPServer:
     """创建本地 HTTP 服务（port=0 表示自动挑选空闲端口）。"""
-    server_ref: dict = {}
+    server_ref: dict = {"lan_url": lan_url}
     handler = make_handler(manager, manager.out_dir, server_ref)
     httpd = ThreadingHTTPServer((host, port), handler)
     httpd.daemon_threads = True
@@ -417,16 +423,41 @@ def create_server(manager: ImportManager, host: str = "127.0.0.1", port: int = 0
     return httpd
 
 
-def serve_web(db: SongDB, out_dir: str | Path, region: str = "china", name: str = "",
-              open_browser: bool = True, port: int = 8765) -> int:
-    """启动网页授权界面并阻塞运行，直到用户关闭服务（Ctrl+C 或页面上的关闭按钮）。"""
-    manager = ImportManager(db, out_dir, region=region, name=name)
+def detect_lan_ip() -> str:
+    """猜一个本机在局域网里的 IPv4 地址（不发送任何数据）；失败返回空字符串。"""
+    sock = None
     try:
-        httpd = create_server(manager, port=port)
+        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        sock.settimeout(0.5)
+        sock.connect(("223.5.5.5", 80))  # UDP connect 不会真的发包，只用来选路由
+        ip = sock.getsockname()[0]
+        return "" if not ip or ip.startswith("127.") else ip
     except OSError:
-        httpd = create_server(manager, port=0)
-    host, actual_port = httpd.server_address[0], httpd.server_address[1]
-    url = f"http://{host}:{actual_port}/"
+        return ""
+    finally:
+        if sock is not None:
+            try:
+                sock.close()
+            except OSError:
+                pass
+
+
+def serve_web(db: SongDB, out_dir: str | Path, region: str = "china", name: str = "",
+              open_browser: bool = True, port: int = 8765, lan: bool = False) -> int:
+    """启动网页授权界面并阻塞运行，直到用户关闭服务（Ctrl+C 或页面上的关闭按钮）。
+
+    lan=True 时监听 0.0.0.0，同一 Wi-Fi 下的手机（iPhone / Android）也能打开授权页面。
+    """
+    manager = ImportManager(db, out_dir, region=region, name=name)
+    bind_host = "0.0.0.0" if lan else "127.0.0.1"
+    try:
+        httpd = create_server(manager, host=bind_host, port=port)
+    except OSError:
+        httpd = create_server(manager, host=bind_host, port=0)
+    actual_port = httpd.server_address[1]
+    url = f"http://127.0.0.1:{actual_port}/"
+    lan_ip = detect_lan_ip() if lan else ""
+    lan_url = f"http://{lan_ip}:{actual_port}/" if lan_ip else ""
     print("=" * 58)
     print(" Phigros 账号分析器 · 网页授权")
     if open_browser:
@@ -434,9 +465,17 @@ def serve_web(db: SongDB, out_dir: str | Path, region: str = "china", name: str 
         print(" 如果浏览器没有自动打开，请手动复制上面的地址访问。")
     else:
         print(f" 请在浏览器中打开：{url}")
-    print(" 在页面中点击「使用 TapTap 账号授权」并完成确认即可。")
+    if lan:
+        if lan_url:
+            print(f" 手机（iPhone / Android）授权：同一 Wi-Fi 下用手机打开 {lan_url}")
+            print(" （电脑页面里也有对应二维码，用手机相机扫一下即可；首次可能需要在防火墙提示中点允许）")
+        else:
+            print(" 已开启局域网访问（--lan），但没有检测到局域网 IP；请在手机浏览器输入电脑的局域网地址加端口。")
+    print(" 在页面中点击「使用 TapTap 账号授权」或「直接授权登录」并完成确认即可。")
     print(" 完成后可关闭页面；按 Ctrl+C（或页面上的「关闭本地服务」）退出。")
     print("=" * 58, flush=True)
+    # 实际端口要等绑定后才知道，这里把最终的手机访问地址补进服务引用
+    httpd._phigros_ref["lan_url"] = lan_url  # type: ignore[attr-defined]
     manager.start(relogin=False)
     if open_browser:
         try:
@@ -470,7 +509,7 @@ body {
   --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.06);
   margin: 0; background: var(--page); color: var(--ink);
   font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
-  font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased;
+  font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
 }
 @media (prefers-color-scheme: dark) {
   body { --page: #0b0b0b; --surface: #191919; --surface-2: #222222; --ink: #efefef; --ink-2: #9c9c9c;
@@ -536,6 +575,19 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
 .recs .meta { color: var(--ink-2); font-size: 12.5px; }
 .reauth-row { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); align-items: center; }
 .reauth-label { margin: 0 4px 0 0; }
+.lan-url { font-size: 16px; font-weight: 700; word-break: break-all; margin: 4px 0 6px; }
+@media (max-width: 560px) {
+  .wrap { padding: 16px 12px 30px; }
+  .card { padding: 16px 14px; }
+  h1 { font-size: 18px; }
+  .logo { width: 38px; height: 38px; font-size: 18px; border-radius: 10px; }
+  .hero { font-size: 44px; }
+  .kpis { grid-template-columns: repeat(2, minmax(70px, 1fr)); }
+  .qr-row { flex-direction: column; align-items: flex-start; }
+  .qr-side { flex: 0 0 auto; min-width: 0; width: 100%; }
+  .actions .btn { flex: 1 1 auto; }
+  .btn.wide { width: 100%; }
+}
 .foot { color: var(--ink-2); font-size: 12px; text-align: center; margin-top: 18px; }
 .foot p { margin: 3px 0; }
 </style>
@@ -565,6 +617,18 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
       <button id="btn-shutdown" type="button" class="btn ghost" data-when="done error need_auth" hidden>关闭本地服务</button>
     </div>
     <p class="hint" data-when="need_auth error" hidden>点击「直接授权登录」会打开 TapTap 官方授权页：在页面上登录并点击确认即可自动完成导入；也可以选「用二维码授权」。</p>
+  </section>
+
+  <section class="card" id="lan-card" hidden>
+    <h2>用手机（iPhone / Android）授权</h2>
+    <div class="qr-row">
+      <div id="lan-qr" class="qr-box" aria-label="手机访问二维码"></div>
+      <div class="qr-side">
+        <p class="code-label">手机与电脑连接同一个 Wi-Fi，用手机相机扫左边二维码（或用手机浏览器打开下面的地址）：</p>
+        <div id="lan-url" class="lan-url">—</div>
+        <p class="hint">在手机上点「直接授权登录」，在 TapTap 页面登录并确认授权即可，电脑上的状态会自动同步。首次使用若 Windows 弹出防火墙提示，请点「允许访问」。</p>
+      </div>
+    </div>
   </section>
 
   <section class="card" data-when="waiting" hidden>
@@ -626,6 +690,7 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
   var currentQr = null;
   var lastDoneKey = "";
   var pendingWindow = null;
+  var lastLanUrl = "";
 
   function $(id) { return document.getElementById(id); }
 
@@ -743,6 +808,19 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
     if (s.stage === "done" && s.summary) {
       var key = JSON.stringify(s.summary);
       if (key !== lastDoneKey) { lastDoneKey = key; renderSummary(s.summary); }
+    }
+
+    if (s.lan_url) {
+      $("lan-card").hidden = false;
+      if (s.lan_url !== lastLanUrl) {
+        lastLanUrl = s.lan_url;
+        var lbox = $("lan-qr");
+        while (lbox.firstChild) lbox.removeChild(lbox.firstChild);
+        try { new QRCode(lbox, { text: s.lan_url, width: 208, height: 208, correctLevel: QRCode.CorrectLevel.M }); } catch (e) {}
+        $("lan-url").textContent = s.lan_url;
+      }
+    } else {
+      $("lan-card").hidden = true;
     }
   }
 
