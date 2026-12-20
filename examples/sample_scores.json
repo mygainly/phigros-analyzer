@@ -1,0 +1,142 @@
+{
+  "player": "示例玩家",
+  "records": [
+    {
+      "song": "Glaciaxion.SunsetRay",
+      "difficulty": "IN",
+      "accuracy": 99.61,
+      "fc": true
+    },
+    {
+      "song": "EradicationCatastrophe.NceS",
+      "difficulty": "HD",
+      "accuracy": 99.9
+    },
+    {
+      "song": "EradicationCatastrophe.NceS",
+      "difficulty": "IN",
+      "accuracy": 99.33,
+      "fc": true
+    },
+    {
+      "song": "Credits.Frums",
+      "difficulty": "HD",
+      "accuracy": 99.9,
+      "fc": true
+    },
+    {
+      "song": "Dlyrotz.Likey",
+      "difficulty": "EZ",
+      "accuracy": 99.75,
+      "fc": true
+    },
+    {
+      "song": "EnginexStartmelodymix.CrossingSound",
+      "difficulty": "EZ",
+      "accuracy": 99.9,
+      "fc": true
+    },
+    {
+      "song": "EnginexStartmelodymix.CrossingSound",
+      "difficulty": "HD",
+      "accuracy": 99.71
+    },
+    {
+      "song": "EnginexStartmelodymix.CrossingSound",
+      "difficulty": "IN",
+      "accuracy": 100.0,
+      "fc": true,
+      "score": 1000000
+    },
+    {
+      "song": "光.姜米條",
+      "difficulty": "HD",
+      "accuracy": 99.9,
+      "fc": true
+    },
+    {
+      "song": "Wintercube.CtymaxfeatNceS",
+      "difficulty": "HD",
+      "accuracy": 99.9,
+      "fc": true
+    },
+    {
+      "song": "Cipher20.TetrajectoryfeatCtymax",
+      "difficulty": "HD",
+      "accuracy": 100.0,
+      "fc": true,
+      "score": 1000000
+    },
+    {
+      "song": "Cipher20.TetrajectoryfeatCtymax",
+      "difficulty": "IN",
+      "accuracy": 98.4
+    },
+    {
+      "song": "混乱Confusion.OnlyMyBlackScore",
+      "difficulty": "HD",
+      "accuracy": 99.73
+    },
+    {
+      "song": "FULiAUTOSHOOTER.MYUKKE",
+      "difficulty": "HD",
+      "accuracy": 99.43,
+      "fc": true
+    },
+    {
+      "song": "HumaN.SOTUI",
+      "difficulty": "HD",
+      "accuracy": 100.0,
+      "fc": true,
+      "score": 1000000
+    },
+    {
+      "song": "HumaN.SOTUI",
+      "difficulty": "IN",
+      "accuracy": 99.41,
+      "fc": true
+    },
+    {
+      "song": "PixelRebelz.Normal1zer",
+      "difficulty": "HD",
+      "accuracy": 100.0,
+      "fc": true,
+      "score": 1000000
+    },
+    {
+      "song": "Cereris.SunsetRayNceS",
+      "difficulty": "HD",
+      "accuracy": 99.82,
+      "fc": true
+    },
+    {
+      "song": "NonMelodicRagezMUGEdit.Normal1zer",
+      "difficulty": "HD",
+      "accuracy": 100.0,
+      "fc": true,
+      "score": 1000000
+    },
+    {
+      "song": "SultanRage.MonstDeath",
+      "difficulty": "HD",
+      "accuracy": 100.0,
+      "fc": true,
+      "score": 1000000
+    },
+    {
+      "song": "ClassMemories.AntistarfeatCtymax",
+      "difficulty": "HD",
+      "accuracy": 99.9
+    },
+    {
+      "song": "Igallta.SeURa",
+      "difficulty": "AT",
+      "accuracy": 77.73
+    },
+    {
+      "song": "TECHNOPOLIS2085.PRASTIKDANCEFLOOR",
+      "difficulty": "AT",
+      "accuracy": 93.3
+    }
+  ]
+}

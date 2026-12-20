@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "phigros-analyzer"
+version = "1.0.0"
+description = "Phigros 账号分析器：RKS/B19 计算、优势与短板可视化、练习曲目推荐导出（零第三方依赖）"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "phigros-analyzer contributors" }]
+keywords = ["phigros", "rhythm-game", "analysis", "rks", "b19"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Topic :: Games/Entertainment",
+]
+
+[project.scripts]
+phigros-analyzer = "phigros_analyzer.cli:main"
+
+[tool.setuptools]
+packages = ["phigros_analyzer"]
+
+[tool.setuptools.package-data]
+phigros_analyzer = ["data/*.json"]
