@@ -32,7 +32,8 @@ def build_parser() -> argparse.ArgumentParser:
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "示例：\n"
-            "  python main.py --taptap --open       # 扫码登录 TapTap，直接导入自己的云存档\n"
+            "  python main.py --web                 # 打开本地网页，在网页里点击授权 TapTap 并查看报告（推荐）\n"
+            "  python main.py --taptap --open       # 终端扫码登录 TapTap，直接导入自己的云存档\n"
             "  python main.py save.zip              # 分析 Phigros 备份存档\n"
             "  python main.py examples/sample_scores.json -o out\n"
             "  python main.py --demo                # 用合成的示例账号预览效果\n"
@@ -44,7 +45,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--profile", choices=sorted(PROFILES), default="balanced", help="示例账号的玩家画像（配合 --demo）")
 
     tap = parser.add_argument_group("TapTap 账号导入")
-    tap.add_argument("--taptap", action="store_true", help="用 TapTap 扫码登录，从 Phigros 云端导入自己的存档")
+    tap.add_argument("--web", action="store_true", help="启动本地网页界面：在网页中点击授权 TapTap、查看分析结果（可单独使用）")
+    tap.add_argument("--taptap", action="store_true", help="在终端里扫码登录 TapTap，从 Phigros 云端导入自己的存档")
     tap.add_argument("--region", choices=["china", "global"], default="china", help="TapTap 区服：china 国服（默认）/ global 国际服")
     tap.add_argument("--relogin", action="store_true", help="忽略本机保存的会话，强制重新扫码登录")
     tap.add_argument("--no-browser", action="store_true", help="不自动打开浏览器登录页（只打印链接，适合无图形界面）")
@@ -105,13 +107,25 @@ def run(args: argparse.Namespace) -> int:
             print("本机没有保存的 TapTap 会话，无需清除。")
         return 0
 
-    sources = sum(bool(x) for x in (args.input, args.demo, args.taptap))
+    if args.web and (args.input or args.demo):
+        print("[错误] --web 不能与输入文件或 --demo 同时使用。", file=sys.stderr)
+        return 2
+    sources = sum(bool(x) for x in (args.input, args.demo, (args.taptap or args.web)))
     if sources > 1:
-        print("[错误] 输入文件、--demo、--taptap 只能三选一。", file=sys.stderr)
+        print("[错误] 输入文件、--demo、--taptap / --web 只能三选一。", file=sys.stderr)
         return 2
 
     db = SongDB.load()
     out_dir = Path(args.output)
+
+    if args.web:
+        from .webserver import serve_web
+        try:
+            return serve_web(db, out_dir, region=args.region, name=args.name,
+                             open_browser=not args.no_browser)
+        except taptap.TapTapError as exc:
+            print(f"[错误] {exc}", file=sys.stderr)
+            return 2
 
     if args.taptap:
         loaded = _import_from_taptap(args, db)

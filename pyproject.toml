@@ -25,4 +25,4 @@ phigros-analyzer = "phigros_analyzer.cli:main"
 packages = ["phigros_analyzer"]
 
 [tool.setuptools.package-data]
-phigros_analyzer = ["data/*.json"]
+phigros_analyzer = ["data/*.json", "web/*"]
