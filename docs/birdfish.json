@@ -1,0 +1,343 @@
+{
+ "player_name": "Birdfish",
+ "rks": 12.314,
+ "played": 327,
+ "fc": 111,
+ "phi": 44,
+ "songs": 208,
+ "persona": "绝活爆发型",
+ "persona_desc": "有一手准确的拿手曲，上限突出，可以带动整体成绩。",
+ "strengths": [
+  {
+   "name": "上限",
+   "score": 100,
+   "text": "有拿得出手的绝活谱面——《TECHNOPOLIS 2085》[IN] 单曲 RKS 13.58，比总 RKS 还高 1.26，说明你的上限不止现在的水平。"
+  },
+  {
+   "name": "准度",
+   "score": 73,
+   "text": "前 20 曲平均达成率 94.3%（约合准确率 98.69%），主力难度上的准确率很扎实，离 FC、φ 都不远，继续推难度有底气。"
+  }
+ ],
+ "weaknesses": [
+  {
+   "name": "稳定性",
+   "score": 0,
+   "text": "相近定数的谱面起伏偏大（波动 6.1%），有的超常发挥、有的明显失手，说明会打的歌和不会打的歌差距很大。"
+  },
+  {
+   "name": "收歌力",
+   "score": 18,
+   "text": "主力难度区间里 FC/φ 比例只有 28%，不少谱面准确率已经接近 FC 却迟迟没收，这里是短期内最容易涨 RKS 的地方。"
+  }
+ ],
+ "top_recs": [
+  {
+   "rank": 1,
+   "title": "雪降り ~雪が降っている~",
+   "diff": "AT",
+   "constant": "14.0",
+   "category": "收歌·冲φ",
+   "current": "98.95%",
+   "target": "推至 φ（100%）",
+   "gain": 0.297
+  },
+  {
+   "rank": 2,
+   "title": "TECHNOPOLIS 2085",
+   "diff": "IN",
+   "constant": "14.1",
+   "category": "收歌·冲φ",
+   "current": "99.16%",
+   "target": "推至 φ（100%）",
+   "gain": 0.296
+  },
+  {
+   "rank": 3,
+   "title": "cryout",
+   "diff": "IN",
+   "constant": "13.6",
+   "category": "收歌·冲φ",
+   "current": "99.56%",
+   "target": "推至 φ（100%）",
+   "gain": 0.258
+  },
+  {
+   "rank": 4,
+   "title": "dB doll",
+   "diff": "AT",
+   "constant": "13.4",
+   "category": "收歌·冲φ",
+   "current": "99.26%",
+   "target": "推至 φ（100%）",
+   "gain": 0.257
+  },
+  {
+   "rank": 5,
+   "title": "Rrhar'il",
+   "diff": "HD",
+   "constant": "12.7",
+   "category": "收歌·冲φ",
+   "current": "98.86%",
+   "target": "推至 φ（100%）",
+   "gain": 0.232
+  }
+ ],
+ "files": {
+  "report": "birdfish.html",
+  "csv": "birdfish_recommendations.csv",
+  "md": "birdfish_recommendations.md",
+  "out_dir": "docs（站点内置数据）"
+ },
+ "generated_at": "2026-12-20 17:13",
+ "source": "TapTap 云存档（Birdfish 的内置账号数据）",
+ "dimensions": [
+  {
+   "key": "precision",
+   "name": "准度",
+   "score": 73,
+   "raw": "前 20 曲平均达成率 94.3%（约合准确率 98.69%）"
+  },
+  {
+   "key": "fc_phi",
+   "name": "收歌力",
+   "score": 18,
+   "raw": "主力区间 40 个谱面中 FC/φ 占 28%（FC 11，其中 φ 0）"
+  },
+  {
+   "key": "breadth",
+   "name": "广度",
+   "score": 57,
+   "raw": "可上分曲池（定数 ≥ 11.3）已游玩 85/481（18%）"
+  },
+  {
+   "key": "consistency",
+   "name": "稳定性",
+   "score": 0,
+   "raw": "主力区间 55 个谱面的达成率波动 σ = 6.1%（越小越稳）"
+  },
+  {
+   "key": "peak",
+   "name": "上限",
+   "score": 100,
+   "raw": "最强单曲 TECHNOPOLIS 2085 [IN] 单曲 RKS 13.58，比总 RKS 高 +1.26"
+  },
+  {
+   "key": "push",
+   "name": "越级力",
+   "score": 44,
+   "raw": "高于当前 RKS 0.5 以上的 58 个谱面，平均达成率 72%（约合准确率 93.3%）"
+  }
+ ],
+ "b19": [
+  {
+   "rank": 1,
+   "title": "TECHNOPOLIS 2085",
+   "diff": "IN",
+   "constant": 14.1,
+   "acc": 99.16,
+   "score": 954866,
+   "rating": "S",
+   "rks": 13.578,
+   "is_phi": false
+  },
+  {
+   "rank": 2,
+   "title": "重生",
+   "diff": "IN",
+   "constant": 14.3,
+   "acc": 98.6,
+   "score": 987400,
+   "rating": "V",
+   "rks": 13.424,
+   "is_phi": false
+  },
+  {
+   "rank": 3,
+   "title": "雪降り ~雪が降っている~",
+   "diff": "AT",
+   "constant": 14.0,
+   "acc": 98.95,
+   "score": 990509,
+   "rating": "V",
+   "rks": 13.351,
+   "is_phi": false
+  },
+  {
+   "rank": 4,
+   "title": "cryout",
+   "diff": "IN",
+   "constant": 13.6,
+   "acc": 99.56,
+   "score": 996018,
+   "rating": "V",
+   "rks": 13.334,
+   "is_phi": false
+  },
+  {
+   "rank": 5,
+   "title": "dB doll",
+   "diff": "AT",
+   "constant": 13.4,
+   "acc": 99.26,
+   "score": 993316,
+   "rating": "V",
+   "rks": 12.961,
+   "is_phi": false
+  },
+  {
+   "rank": 6,
+   "title": "MARENOL",
+   "diff": "IN",
+   "constant": 13.9,
+   "acc": 98.19,
+   "score": 939906,
+   "rating": "S",
+   "rks": 12.806,
+   "is_phi": false
+  },
+  {
+   "rank": 7,
+   "title": "云女孩",
+   "diff": "IN",
+   "constant": 12.8,
+   "acc": 99.58,
+   "score": 996233,
+   "rating": "V",
+   "rks": 12.563,
+   "is_phi": false
+  },
+  {
+   "rank": 8,
+   "title": "ATHAZA",
+   "diff": "HD",
+   "constant": 12.9,
+   "acc": 99.31,
+   "score": 993814,
+   "rating": "V",
+   "rks": 12.509,
+   "is_phi": false
+  },
+  {
+   "rank": 9,
+   "title": "Broken Sky",
+   "diff": "IN",
+   "constant": 13.3,
+   "acc": 98.41,
+   "score": 982582,
+   "rating": "V",
+   "rks": 12.377,
+   "is_phi": false
+  },
+  {
+   "rank": 10,
+   "title": "Diamond Eyes",
+   "diff": "IN",
+   "constant": 13.4,
+   "acc": 98.0,
+   "score": 922804,
+   "rating": "S",
+   "rks": 12.234,
+   "is_phi": false
+  },
+  {
+   "rank": 11,
+   "title": "JunXion Between Life And Death(VIP Mix)",
+   "diff": "IN",
+   "constant": 13.4,
+   "acc": 97.99,
+   "score": 955471,
+   "rating": "S",
+   "rks": 12.231,
+   "is_phi": false
+  },
+  {
+   "rank": 12,
+   "title": "Spasmodic",
+   "diff": "HD",
+   "constant": 12.9,
+   "acc": 98.69,
+   "score": 981512,
+   "rating": "V",
+   "rks": 12.159,
+   "is_phi": false
+  },
+  {
+   "rank": 13,
+   "title": "NYA!!! (Phigros ver.)",
+   "diff": "IN",
+   "constant": 13.1,
+   "acc": 98.29,
+   "score": 980608,
+   "rating": "V",
+   "rks": 12.122,
+   "is_phi": false
+  },
+  {
+   "rank": 14,
+   "title": "玩具狂奏曲 -終焉-",
+   "diff": "HD",
+   "constant": 13.1,
+   "acc": 98.27,
+   "score": 936715,
+   "rating": "S",
+   "rks": 12.115,
+   "is_phi": false
+  },
+  {
+   "rank": 15,
+   "title": "Rrhar'il",
+   "diff": "HD",
+   "constant": 12.7,
+   "acc": 98.86,
+   "score": 985150,
+   "rating": "V",
+   "rks": 12.063,
+   "is_phi": false
+  },
+  {
+   "rank": 16,
+   "title": "桜樹街道",
+   "diff": "IN",
+   "constant": 13.0,
+   "acc": 98.21,
+   "score": 952614,
+   "rating": "S",
+   "rks": 11.988,
+   "is_phi": false
+  },
+  {
+   "rank": 17,
+   "title": "神話",
+   "diff": "IN",
+   "constant": 13.5,
+   "acc": 97.39,
+   "score": 905259,
+   "rating": "A",
+   "rks": 11.982,
+   "is_phi": false
+  },
+  {
+   "rank": 18,
+   "title": "Leave All Behind",
+   "diff": "IN",
+   "constant": 12.7,
+   "acc": 98.59,
+   "score": 987352,
+   "rating": "V",
+   "rks": 11.919,
+   "is_phi": false
+  },
+  {
+   "rank": 19,
+   "title": "Ametrine",
+   "diff": "HD",
+   "constant": 12.2,
+   "acc": 99.39,
+   "score": 976146,
+   "rating": "V",
+   "rks": 11.872,
+   "is_phi": false
+  }
+ ]
+}

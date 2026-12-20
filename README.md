@@ -6,7 +6,7 @@
 
 ![报告预览](docs/preview.png)
 
-在线体验（GitHub Pages）：<https://mygainly.github.io/phigros-analyzer/> —— **授权登录入口页**（本机工具在运行时，可以在网页里直接点击授权 TapTap 并查看结果）；静态示例报告：<https://mygainly.github.io/phigros-analyzer/demo.html>
+在线体验（GitHub Pages）：<https://mygainly.github.io/phigros-analyzer/> —— **授权登录入口页**（本机工具在运行时，可以在网页里直接点击授权 TapTap 并查看结果；未连接本机服务时，页面会**自动加载站点内置的 Birdfish 账号数据**）。完整报告：<https://mygainly.github.io/phigros-analyzer/birdfish.html> · 合成示例报告：<https://mygainly.github.io/phigros-analyzer/demo.html>
 
 ---
 
@@ -247,8 +247,10 @@ phigros-analyzer/
 │  ├─ sample_scores.json       # 成绩 JSON 格式示例
 │  └─ demo_save.zip            # 合成的示例备份存档（加密 zip）
 ├─ tools/build_song_db.py      # 合并原始曲目资料生成 data/songs.json
-├─ tests/                      # 单元测试（标准库 unittest，104 个用例）
-├─ docs/                       # GitHub Pages：index.html 授权入口页、demo.html 示例报告、qrcode.min.js
+├─ tests/                      # 单元测试（标准库 unittest，105 个用例）
+├─ docs/                       # GitHub Pages：index.html 授权入口页（自动加载 Birdfish 数据）、
+│                              #   birdfish.html / birdfish.json / birdfish_recommendations.*（Birdfish 的账号数据）、
+│                              #   demo.html 合成示例报告、qrcode.min.js
 └─ .github/workflows/          # CI 测试 + Pages 部署
 ```
 
@@ -286,6 +288,7 @@ python -m unittest discover -s tests
 - 中文曲包、曲目别名、B 站攻略链接：整理自社区项目 [V-Wndr/Phigros_Songinfo](https://github.com/V-Wndr/Phigros_Songinfo) 的 `songlist.json`
 - 存档二进制格式、加密参数，以及 TapTap OAuth2 设备码登录 / LeanCloud 读取云存档的协议流程，参考了社区公开资料 [lamadaemon/phigros-save-manager](https://github.com/lamadaemon/phigros-save-manager)、[BL-BlueLighting/PhigrosLibrary-CSharp](https://github.com/BL-BlueLighting/PhigrosLibrary-CSharp) 等（本项目为独立的纯标准库实现）
 - 本地网页授权页面的二维码由 [davidshimjs/qrcodejs](https://github.com/davidshimjs/qrcodejs)（MIT License，许可证见 `phigros_analyzer/web/qrcodejs.LICENSE`）生成
+- `docs/birdfish.*` 是账号所有者本人要求放入的 Birdfish 账号分析结果（由 tap-tap 云存档分析生成），仅包含成绩分析数据，**不包含**原始云存档 zip 与 TapTap 会话令牌
 - 曲目名称、定数等事实数据的版权归 Pigeon Games 及各曲师所有；本项目仅用于非商业的个人学习与练习参考
 
 ---

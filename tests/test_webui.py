@@ -451,6 +451,30 @@ class TestPagesSite(unittest.TestCase):
         demo = (root / "docs" / "demo.html").read_text(encoding="utf-8")
         self.assertIn("Phigros 账号分析报告", demo)
 
+    def test_builtin_birdfish_data(self):
+        root = Path(__file__).resolve().parent.parent
+        docs = root / "docs"
+        index = (docs / "index.html").read_text(encoding="utf-8")
+        self.assertIn("birdfish.json", index)
+        self.assertIn('id="builtin-card"', index)
+        self.assertIn("birdfish.html", index)
+        for name in ("birdfish.html", "birdfish.json", "birdfish_recommendations.csv", "birdfish_recommendations.md"):
+            self.assertTrue((docs / name).exists(), name)
+        data = json.loads((docs / "birdfish.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["player_name"], "Birdfish")
+        self.assertGreater(data["rks"], 5.0)
+        self.assertEqual(len(data["top_recs"]), 5)
+        self.assertEqual(len(data["strengths"]), 2)
+        self.assertEqual(len(data["weaknesses"]), 2)
+        self.assertEqual(data["files"]["report"], "birdfish.html")
+        self.assertEqual(len(data["b19"]), 19)
+        report = (docs / "birdfish.html").read_text(encoding="utf-8")
+        self.assertIn("Birdfish", report)
+        self.assertIn("B19 最佳成绩", report)
+        # 不应把原始云存档或会话凭据放进公开的 docs 目录
+        self.assertFalse((docs / "cloud_save_backup.zip").exists())
+        self.assertFalse((docs / "session.json").exists())
+
 
 class TestSummary(unittest.TestCase):
     def test_build_summary_fields(self):

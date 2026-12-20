@@ -131,6 +131,34 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
     <p class="hint" data-when="offline" hidden>已连接本机授权服务时，授权、下载云存档和分析都在这台电脑上完成，本页面只负责显示。若你还没启动本机服务，请按下方步骤操作后再点「检测本机服务并授权」。</p>
   </section>
 
+  <section class="card" id="builtin-card" hidden>
+    <p class="eyebrow">站点内置账号数据（自动加载）· <span id="b-name">Birdfish</span></p>
+    <div class="done-head">
+      <div>
+        <div class="hero"><span id="b-rks">0.000</span><small>RKS</small></div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-label">有效成绩</div><div class="kpi-value" id="b-played">-</div></div>
+        <div class="kpi"><div class="kpi-label">FC</div><div class="kpi-value" id="b-fc">-</div></div>
+        <div class="kpi"><div class="kpi-label">φ</div><div class="kpi-value" id="b-phi">-</div></div>
+        <div class="kpi"><div class="kpi-label">已玩曲目</div><div class="kpi-value" id="b-songs">-</div></div>
+      </div>
+    </div>
+    <p class="persona"><b id="b-persona">—</b><span id="b-persona-desc"></span></p>
+    <div class="grid2">
+      <div><h3>优势</h3><ul id="b-strengths" class="bullets"></ul></div>
+      <div><h3>待提升</h3><ul id="b-weaknesses" class="bullets"></ul></div>
+    </div>
+    <h3>今日练习推荐 Top 5</h3>
+    <ol id="b-recs" class="recs"></ol>
+    <div class="actions">
+      <a class="btn primary" href="birdfish.html" target="_blank" rel="noopener">打开完整报告 ↗</a>
+      <a class="btn ghost" href="birdfish_recommendations.csv" target="_blank" rel="noopener">下载推荐 CSV</a>
+      <a class="btn ghost" href="birdfish_recommendations.md" target="_blank" rel="noopener">下载推荐 Markdown</a>
+    </div>
+    <p class="hint" id="b-files">这是站点内置的 Birdfish 账号分析数据（来自 Birdfish 的 TapTap 云存档，分析完成后自动加载）；启动本机服务并授权 TapTap 后，上方会显示你自己的实时数据。</p>
+  </section>
+
   <section class="card" data-when="waiting" hidden>
     <h2>用 TapTap App 扫码授权</h2>
     <div class="qr-row">
@@ -196,7 +224,8 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
       <div class="feature"><b>练习推荐导出</b>按个人水平估算目标与 RKS 提升，导出 CSV / Markdown 与可视化报告</div>
     </div>
     <div class="actions">
-      <a class="btn ghost" href="demo.html" target="_blank" rel="noopener">查看示例报告 ↗</a>
+      <a class="btn ghost" href="birdfish.html" target="_blank" rel="noopener">Birdfish 完整报告 ↗</a>
+      <a class="btn ghost" href="demo.html" target="_blank" rel="noopener">合成示例报告 ↗</a>
       <a class="btn ghost" href="https://github.com/mygainly/phigros-analyzer" target="_blank" rel="noopener">GitHub 仓库</a>
       <a class="btn ghost" href="https://github.com/mygainly/phigros-analyzer#readme" target="_blank" rel="noopener">使用说明</a>
     </div>
@@ -217,6 +246,7 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
   var currentQr = null;
   var lastDoneKey = "";
   var pendingWindow = null;
+  var builtinData = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -248,6 +278,7 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
     $("qr-code").textContent = "—";
     $("qr-expire").textContent = "";
     if (pendingWindow) { try { if (!pendingWindow.closed) pendingWindow.close(); } catch (e) {} pendingWindow = null; }
+    $("builtin-card").hidden = !builtinData;
   }
 
   function updateCountdown() {
@@ -268,18 +299,18 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
     }
   }
 
-  function renderSummary(sm) {
-    $("res-name").textContent = sm.player_name || "玩家";
-    $("res-rks").textContent = Number(sm.rks).toFixed(3);
-    $("res-played").textContent = sm.played;
-    $("res-fc").textContent = sm.fc;
-    $("res-phi").textContent = sm.phi;
-    $("res-songs").textContent = sm.songs;
-    $("res-persona").textContent = sm.persona;
-    $("res-persona-desc").textContent = sm.persona_desc;
-    fillList($("res-strengths"), sm.strengths || [], function (d) { return "【" + d.name + "】" + d.text; });
-    fillList($("res-weaknesses"), sm.weaknesses || [], function (d) { return "【" + d.name + "】" + d.text; });
-    var ol = $("res-recs");
+  function fillSummary(prefix, sm) {
+    $(prefix + "-name").textContent = sm.player_name || "玩家";
+    $(prefix + "-rks").textContent = Number(sm.rks).toFixed(3);
+    $(prefix + "-played").textContent = sm.played;
+    $(prefix + "-fc").textContent = sm.fc;
+    $(prefix + "-phi").textContent = sm.phi;
+    $(prefix + "-songs").textContent = sm.songs;
+    $(prefix + "-persona").textContent = sm.persona;
+    $(prefix + "-persona-desc").textContent = sm.persona_desc;
+    fillList($(prefix + "-strengths"), sm.strengths || [], function (d) { return "【" + d.name + "】" + d.text; });
+    fillList($(prefix + "-weaknesses"), sm.weaknesses || [], function (d) { return "【" + d.name + "】" + d.text; });
+    var ol = $(prefix + "-recs");
     while (ol.firstChild) ol.removeChild(ol.firstChild);
     var recs = sm.top_recs || [];
     for (var i = 0; i < recs.length; i++) {
@@ -295,15 +326,35 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
       li.appendChild(meta);
       ol.appendChild(li);
     }
+  }
+
+  function renderSummary(sm) {
+    fillSummary("res", sm);
     $("link-report").href = LOCAL + "/report";
     $("link-csv").href = LOCAL + "/recommendations.csv";
     $("link-md").href = LOCAL + "/recommendations.md";
     $("res-files").textContent = "报告与推荐文件保存在本机工具的输出目录：" + (sm.files && sm.files.out_dir ? sm.files.out_dir : "out");
   }
 
+  function renderBuiltin(sm) {
+    fillSummary("b", sm);
+    $("b-files").textContent = "这是站点内置的 Birdfish 账号分析数据（分析于 " + (sm.generated_at || "2026-12-20") +
+      "，来自 Birdfish 自己的 TapTap 云存档）；启动本机服务并授权 TapTap 后，上方会显示你自己的实时数据。";
+  }
+
+  function loadBuiltin() {
+    fetch("birdfish.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (sm) {
+      if (!sm || typeof sm.rks === "undefined") return;
+      builtinData = sm;
+      renderBuiltin(sm);
+      if (document.body.getAttribute("data-stage") === "offline") $("builtin-card").hidden = false;
+    }).catch(function () {});
+  }
+
   function render(s) {
     connected = true;
     failCount = 0;
+    $("builtin-card").hidden = true;
     applyVisibility(s.stage);
     document.body.setAttribute("data-stage", s.stage);
     $("status-message").textContent = s.message || "";
@@ -409,7 +460,8 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
   setInterval(updateCountdown, 500);
   setInterval(poll, 1000);
 
-  // 首次加载：检测本机服务是否在运行
+  // 首次加载：自动加载站点内置的 Birdfish 数据，并检测本机服务是否在运行
+  loadBuiltin();
   detect().then(function (s) { render(s); }).catch(function () { renderOffline(); });
 })();
 </script>
