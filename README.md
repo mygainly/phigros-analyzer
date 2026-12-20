@@ -52,7 +52,7 @@ python main.py examples/sample_scores.json -o out
 python main.py --logout
 ```
 
-Windows 上如果 `python` 不可用，可以试试 `py main.py ...`。
+Windows 上如果 `python` 不可用，可以试试 `py main.py ...`；或者直接**双击项目目录里的 `start_taptap.bat`**，它会自动执行 `python main.py --taptap -o out --open`。
 
 ### 命令行参数
 
@@ -202,6 +202,7 @@ python main.py save.zip -o out
 ```
 phigros-analyzer/
 ├─ main.py                     # 入口：python main.py ...
+├─ start_taptap.bat            # Windows 双击即可运行 TapTap 导入
 ├─ phigros_analyzer/
 │  ├─ cli.py                   # 命令行参数与终端摘要
 │  ├─ crypto.py                # 纯 Python AES-256-CBC + 存档条目加解密
