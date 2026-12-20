@@ -261,7 +261,10 @@ class TestWebServer(WebUITestBase):
         self.assertEqual(status, 200)
         page = body.decode("utf-8")
         self.assertIn("Phigros 账号分析器", page)
-        self.assertIn("使用 TapTap 账号授权", page)
+        self.assertIn("直接授权登录", page)
+        self.assertIn("用二维码授权", page)
+        self.assertIn("openDirectLogin", page)
+        self.assertIn("直接授权登录（打开 TapTap 授权页）", page)
         self.assertIn('/static/qrcode.min.js', page)
         self.assertIn("/api/state", page)
         self.assertIn("text/html", headers["Content-Type"])
@@ -330,6 +333,29 @@ class TestWebServer(WebUITestBase):
         wait_for(lambda: state().get("stage") == "done" and state()["summary"] is not None
                  and taptap.load_session("china")["session_token"] == "SESS2")
         self.assertEqual(c2.qr_requests, 1)
+
+    def test_login_api_returns_ready_qr_for_direct_open(self):
+        client = FakeClient(self.zip_bytes, token_ready=False)
+        manager = self.make_manager([client])
+        httpd, base = self.start_server(manager)
+        manager.start(relogin=False)
+
+        def state():
+            _, data, _ = self.get(base + "/api/state")
+            return json.loads(data)
+
+        wait_for(lambda: state().get("stage") == "waiting" and state().get("qr"))
+        self.assertEqual(state()["qr"]["user_code"], "CODE1")
+        # 点击「直接授权登录」：POST /api/login 会在拿到二维码后立即返回，前端据此跳转 TapTap 授权页
+        status, body, _ = self.get(base + "/api/login", method="POST")
+        self.assertEqual(status, 200)
+        payload = json.loads(body)
+        self.assertEqual(payload["stage"], "waiting")
+        self.assertIsNotNone(payload.get("qr"))
+        self.assertEqual(payload["qr"]["user_code"], "CODE2")
+        self.assertIn("accounts.taptap.cn/device", payload["qr"]["url"])
+        client.token_ready.set()
+        wait_for(lambda: state().get("stage") == "done")
 
     def test_static_whitelist_and_404(self):
         manager = self.make_manager([FakeClient(self.zip_bytes)])

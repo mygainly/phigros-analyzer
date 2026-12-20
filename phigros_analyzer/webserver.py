@@ -345,7 +345,13 @@ def make_handler(manager: ImportManager, out_dir: Path, server_ref: dict):
                 except OSError:
                     pass
             if path == "/api/login":
-                self._json(200, manager.start(relogin=True))
+                state = manager.start(relogin=True)
+                # 稍等片刻，让后台线程拿到二维码链接后再返回；前端拿到 qr.url 就能直接跳转授权页
+                deadline = time.time() + 8.0
+                while state.get("stage") == "waiting" and not state.get("qr") and time.time() < deadline:
+                    time.sleep(0.05)
+                    state = manager.snapshot()
+                self._json(200, state)
             elif path == "/api/start":
                 self._json(200, manager.start(relogin=False))
             elif path == "/api/shutdown":
@@ -509,11 +515,13 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
     </div>
     <p class="error" id="error-box" hidden></p>
     <div class="actions">
-      <button id="btn-login" type="button" class="btn primary" data-when="need_auth error" hidden>使用 TapTap 账号授权</button>
+      <button id="btn-login" type="button" class="btn primary" data-when="need_auth error" hidden>直接授权登录</button>
+      <button id="btn-qr" type="button" class="btn ghost" data-when="need_auth error" hidden>用二维码授权</button>
       <button id="btn-retry" type="button" class="btn ghost" data-when="error" hidden>重试</button>
       <button id="btn-refresh" type="button" class="btn ghost" data-when="waiting" hidden>重新获取二维码</button>
       <button id="btn-shutdown" type="button" class="btn ghost" data-when="done error need_auth" hidden>关闭本地服务</button>
     </div>
+    <p class="hint" data-when="need_auth error" hidden>点击「直接授权登录」会打开 TapTap 官方授权页：在页面上登录并点击确认即可自动完成导入；也可以选「用二维码授权」。</p>
   </section>
 
   <section class="card" data-when="waiting" hidden>
@@ -524,7 +532,7 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
         <p class="code-label">或在手机上打开 TapTap 输入验证码</p>
         <div id="qr-code" class="qr-code">—</div>
         <p class="expire" id="qr-expire"></p>
-        <a id="qr-link" class="btn primary wide" target="_blank" rel="noopener noreferrer">在 TapTap 网页中登录并授权 ↗</a>
+        <a id="qr-link" class="btn primary wide" target="_blank" rel="noopener noreferrer">直接授权登录（打开 TapTap 授权页）↗</a>
         <p class="hint">点击上面的按钮会打开 TapTap 官方授权页：登录 TapTap 账号并点击确认授权即可（打开后页面右上角的扫码图标也能切换成扫码）。也可以直接用 TapTap App 扫描左侧二维码。</p>
       </div>
     </div>
@@ -570,6 +578,7 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
   var lastQrUrl = null;
   var currentQr = null;
   var lastDoneKey = "";
+  var pendingWindow = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -633,6 +642,20 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
     $("res-files").textContent = "报告与推荐文件已保存到：" + (sm.files && sm.files.out_dir ? sm.files.out_dir : "out");
   }
 
+  function openDirectLogin() {
+    // 在点击事件的同步阶段先开一个新标签页（否则容易被浏览器拦截弹窗），
+    // 等服务器返回二维码链接后，再让这个标签页直接跳到 TapTap 授权页。
+    var w = null;
+    try { w = window.open("about:blank", "_blank"); } catch (e) { w = null; }
+    if (w) {
+      try {
+        w.document.write("<p style='font-family:sans-serif;padding:24px;color:#333'>正在打开 TapTap 授权页…</p>");
+      } catch (e) {}
+    }
+    pendingWindow = w;
+    post("/api/login").then(function (s) { if (s) render(s); poll(); });
+  }
+
   function render(s) {
     applyVisibility(s.stage);
     document.body.setAttribute("data-stage", s.stage);
@@ -655,10 +678,19 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
         $("qr-link").href = s.qr.url;
         $("qr-code").textContent = s.qr.user_code || "—";
       }
+      if (pendingWindow) {
+        var win = pendingWindow;
+        pendingWindow = null;
+        try { if (win && !win.closed) win.location.href = s.qr.url; } catch (e) {}
+      }
       updateCountdown();
     } else {
       currentQr = null;
       if (s.stage !== "waiting") { lastQrUrl = null; $("qr-code").textContent = "—"; $("qr-expire").textContent = ""; }
+      if (pendingWindow && s.stage === "error") {
+        try { if (!pendingWindow.closed) pendingWindow.close(); } catch (e) {}
+        pendingWindow = null;
+      }
     }
 
     if (s.stage === "done" && s.summary) {
@@ -674,10 +706,14 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
       .catch(function () {});
   }
 
-  $("btn-login").addEventListener("click", function () { post("/api/login").then(poll); });
-  $("btn-refresh").addEventListener("click", function () { post("/api/login").then(poll); });
+  function startQrOnly() {
+    post("/api/login").then(function (s) { if (s) render(s); poll(); });
+  }
+  $("btn-login").addEventListener("click", openDirectLogin);
+  $("btn-qr").addEventListener("click", startQrOnly);
+  $("btn-refresh").addEventListener("click", startQrOnly);
   $("btn-retry").addEventListener("click", function () { post("/api/start").then(poll); });
-  $("btn-relogin").addEventListener("click", function () { post("/api/login").then(poll); });
+  $("btn-relogin").addEventListener("click", openDirectLogin);
   $("btn-shutdown").addEventListener("click", function () {
     post("/api/shutdown").then(function () {
       $("status-message").textContent = "本地服务已关闭，可以关闭此页面了。";
