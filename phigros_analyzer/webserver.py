@@ -493,6 +493,8 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
 .recs { margin: 4px 0 0; padding-left: 22px; font-size: 13.5px; }
 .recs li { margin: 5px 0; }
 .recs .meta { color: var(--ink-2); font-size: 12.5px; }
+.reauth-row { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); align-items: center; }
+.reauth-label { margin: 0 4px 0 0; }
 .foot { color: var(--ink-2); font-size: 12px; text-align: center; margin-top: 18px; }
 .foot p { margin: 3px 0; }
 </style>
@@ -562,7 +564,11 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
       <a class="btn primary" href="/report" target="_blank" rel="noopener">打开完整报告 ↗</a>
       <a class="btn ghost" href="/recommendations.csv" download>下载推荐 CSV</a>
       <a class="btn ghost" href="/recommendations.md" download>下载推荐 Markdown</a>
-      <button id="btn-relogin" type="button" class="btn ghost">重新授权（切换账号）</button>
+    </div>
+    <div class="actions reauth-row">
+      <span class="hint reauth-label">需要重新授权 / 切换账号？</span>
+      <button id="btn-direct-done" type="button" class="btn ghost">直接授权登录</button>
+      <button id="btn-qr-done" type="button" class="btn ghost">显示二维码授权</button>
     </div>
     <p class="hint" id="res-files"></p>
   </section>
@@ -713,7 +719,8 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
   $("btn-qr").addEventListener("click", startQrOnly);
   $("btn-refresh").addEventListener("click", startQrOnly);
   $("btn-retry").addEventListener("click", function () { post("/api/start").then(poll); });
-  $("btn-relogin").addEventListener("click", openDirectLogin);
+  $("btn-direct-done").addEventListener("click", openDirectLogin);
+  $("btn-qr-done").addEventListener("click", startQrOnly);
   $("btn-shutdown").addEventListener("click", function () {
     post("/api/shutdown").then(function () {
       $("status-message").textContent = "本地服务已关闭，可以关闭此页面了。";
