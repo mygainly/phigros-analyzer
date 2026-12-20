@@ -32,7 +32,7 @@ import webbrowser
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable, Mapping
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from .records import LoadedSave, loaded_from_save_data
 from .savefile import load_save_zip
@@ -430,31 +430,53 @@ class TapTapClient:
     # -- 云存档读取 ---------------------------------------------------------
 
     def get_nickname(self, session_token: str) -> str:
-        payload = self._get_json("users/me", session_token)
-        return _as_str(payload.get("nickname"))
+        return _as_str(self.get_me(session_token).get("nickname"))
 
-    def get_save_record(self, session_token: str) -> dict:
-        """查询云端存档记录：返回 download_url / summary / object_id / updated_at 等。"""
+    def get_me(self, session_token: str) -> dict:
+        """取当前登录用户（LeanCloud ``_User``）的信息：objectId、nickname 等。"""
         if not session_token:
             raise TapTapAuthError("缺少 sessionToken")
-        payload = self._get_json("classes/_GameSave?limit=1", session_token)
+        return self._get_json("users/me", session_token)
+
+    def get_save_record(self, session_token: str) -> dict:
+        """查询**当前登录用户自己**的云端存档记录。
+
+        注意：``_GameSave`` 表里存着所有玩家的存档，直接 ``limit=1`` 会拿到别人的记录；
+        必须先用 ``users/me`` 拿到自己的 objectId，再用 ``where`` 按 user 指针过滤，
+        并按更新时间倒序取最新的一条。
+        """
+        me = self.get_me(session_token)
+        my_id = _as_str(me.get("objectId"))
+        if not my_id:
+            raise TapTapAuthError("无法获取当前 TapTap 账号的用户 id")
+        where = json.dumps(
+            {"user": {"__type": "Pointer", "className": "_User", "objectId": my_id}},
+            separators=(",", ":"),
+        )
+        relative = "classes/_GameSave?limit=1&order=-updatedAt&where=" + quote(where, safe="")
+        payload = self._get_json(relative, session_token)
         results = payload.get("results")
         if not isinstance(results, list) or not results:
             raise TapTapSaveError(
                 "这个账号还没有 Phigros 云存档。请先在游戏内登录 TapTap 并完成一次云存档同步，再回来重试。"
             )
         result = results[0]
+        user = result.get("user") if isinstance(result.get("user"), Mapping) else {}
+        owner_id = _as_str(user.get("objectId"))
+        if not owner_id or owner_id != my_id:
+            # 正常情况下上面按 user 过滤后不会走到这里；留作防御，绝不使用别人的存档
+            raise TapTapSaveError("云端返回的存档不属于当前登录的 TapTap 账号，已中止导入")
         game_file = result.get("gameFile") if isinstance(result.get("gameFile"), Mapping) else {}
         url = _as_str(game_file.get("url"))
         if not url:
             raise TapTapSaveError("云端存档记录缺少下载地址（gameFile.url）")
-        user = result.get("user") if isinstance(result.get("user"), Mapping) else {}
         return {
             "object_id": _as_str(result.get("objectId")),
             "summary": _as_str(result.get("summary")),
             "download_url": url,
             "updated_at": _as_str(result.get("updatedAt")),
-            "user_id": _as_str(user.get("objectId")),
+            "user_id": owner_id,
+            "nickname": _as_str(me.get("nickname")),
         }
 
     def download_save(self, url: str) -> bytes:
@@ -723,6 +745,8 @@ def import_via_taptap(db: SongDB, region: str = "china", *, force_login: bool = 
     log("正在读取 Phigros 云存档…")
     if record is None:
         record = client.get_save_record(session_token)
+    if not nickname:
+        nickname = _as_str(record.get("nickname"))
     log(f"✓ 找到云存档（更新于 {record.get('updated_at') or '未知时间'}），正在下载…")
     zip_bytes = client.download_save(record["download_url"])
     log(f"✓ 已下载存档（{len(zip_bytes)} 字节），正在解析…")

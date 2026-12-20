@@ -5,6 +5,7 @@ import json
 import os
 import tempfile
 import unittest
+import urllib.parse
 from pathlib import Path
 from unittest import mock
 
@@ -35,7 +36,9 @@ class FakeOpener:
     def __call__(self, request, timeout):
         self.requests.append(request)
         url = request.full_url
-        for key, handler in self.routes.items():
+        # 优先匹配更长的路由键，避免 "users" 抢走 "users/me" 这类情况
+        for key in sorted(self.routes, key=len, reverse=True):
+            handler = self.routes[key]
             if key in url:
                 result = handler(request) if callable(handler) else handler
                 if isinstance(result, Exception):
@@ -189,29 +192,48 @@ class TestTapTapClient(unittest.TestCase):
         with self.assertRaises(taptap.TapTapAuthError):
             client.exchange_session_token({}, {})
 
-    def test_get_save_record_and_errors(self):
+    def test_get_save_record_filters_by_current_user(self):
+        me = {"objectId": "U1", "nickname": "我"}
         record_payload = {"results": [{
             "objectId": "OBJ", "updatedAt": "2026-12-20T00:00:00.000Z",
             "summary": "U1VNTUFSWQ==", "user": {"objectId": "U1"},
             "gameFile": {"objectId": "F1", "url": "https://example.invalid/save.zip"},
         }]}
-        client, opener = self.make_client({"classes/_GameSave": record_payload})
+        client, opener = self.make_client({"users/me": me, "classes/_GameSave": record_payload})
         record = client.get_save_record("SESS")
         self.assertEqual(record["download_url"], "https://example.invalid/save.zip")
         self.assertEqual(record["object_id"], "OBJ")
         self.assertEqual(record["user_id"], "U1")
-        req = opener.requests[0]
-        self.assertEqual(req.get_header("X-lc-session"), "SESS")
-        self.assertEqual(req.get_header("X-lc-key"), taptap.REGIONS["china"].app_key)
+        self.assertEqual(record["nickname"], "我")
+        # 先查 users/me，再按自己的 objectId + 更新时间倒序查存档
+        self.assertIn("users/me", opener.requests[0].full_url)
+        save_req = find_request(opener, "_GameSave")
+        self.assertIn("order=-updatedAt", save_req.full_url)
+        self.assertIn('"objectId":"U1"', urllib.parse.unquote(save_req.full_url))
+        self.assertEqual(save_req.get_header("X-lc-session"), "SESS")
+        self.assertEqual(save_req.get_header("X-lc-key"), taptap.REGIONS["china"].app_key)
 
-        client, _ = self.make_client({"classes/_GameSave": {"results": []}})
+    def test_get_save_record_empty_and_errors(self):
+        me = {"objectId": "U1"}
+        client, _ = self.make_client({"users/me": me, "classes/_GameSave": {"results": []}})
         with self.assertRaises(taptap.TapTapSaveError):
             client.get_save_record("SESS")
 
-        client, _ = self.make_client({"classes/_GameSave": {"error": "invalid session", "code": 211}})
+        client, _ = self.make_client({"users/me": me, "classes/_GameSave": {"error": "invalid session", "code": 211}})
         with self.assertRaises(taptap.LeanCloudError) as ctx:
             client.get_save_record("SESS")
         self.assertEqual(ctx.exception.code, 211)
+
+    def test_get_save_record_rejects_someone_elses_save(self):
+        # 防御：即使服务端返回了不属于自己的存档，也绝不使用
+        me = {"objectId": "U1"}
+        record_payload = {"results": [{
+            "objectId": "OBJ", "user": {"objectId": "OTHER"},
+            "gameFile": {"url": "https://example.invalid/save.zip"},
+        }]}
+        client, _ = self.make_client({"users/me": me, "classes/_GameSave": record_payload})
+        with self.assertRaises(taptap.TapTapSaveError):
+            client.get_save_record("SESS")
 
     def test_download_save(self):
         client, _ = self.make_client({"save.zip": b"PK\x03\x04binary"})
@@ -295,9 +317,10 @@ class TestImportFlow(unittest.TestCase):
                                      "verification_url": "https://accounts.taptap.cn/device", "expires_in": 300, "interval": 1}, "success": True},
             "oauth2/v1/token": {"data": {"access_token": "AT", "mac_key": "MK", "kid": "K", "scope": "public_profile"}, "success": True},
             "account/profile/v1": {"data": {"name": "云玩家", "id": "P1"}},
+            "1.1/users/me": {"objectId": "OID", "nickname": "云玩家"},
             "1.1/users": {"sessionToken": "SESS", "objectId": "OID", "username": "u"},
             "classes/_GameSave": {"results": [{"objectId": "OBJ", "updatedAt": "2026-12-20T00:00:00Z",
-                                               "summary": "c3VtbQ==", "user": {"objectId": "U1"},
+                                               "summary": "c3VtbQ==", "user": {"objectId": "OID"},
                                                "gameFile": {"url": save_url}}]},
             "save.zip": self.zip_bytes,
         }
@@ -326,7 +349,8 @@ class TestImportFlow(unittest.TestCase):
 
         # 第二次运行：直接用保存的会话，不再请求设备码 / 令牌
         opener2 = FakeOpener({
-            "classes/_GameSave": {"results": [{"objectId": "OBJ", "updatedAt": "x", "user": {"objectId": "U1"},
+            "1.1/users/me": {"objectId": "OID", "nickname": "云玩家"},
+            "classes/_GameSave": {"results": [{"objectId": "OBJ", "updatedAt": "x", "user": {"objectId": "OID"},
                                                "gameFile": {"url": "https://files.example.invalid/save.zip"}}]},
             "save.zip": self.zip_bytes,
         })

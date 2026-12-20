@@ -220,7 +220,7 @@ phigros-analyzer/
 │  ├─ sample_scores.json       # 成绩 JSON 格式示例
 │  └─ demo_save.zip            # 合成的示例备份存档（加密 zip）
 ├─ tools/build_song_db.py      # 合并原始曲目资料生成 data/songs.json
-├─ tests/                      # 单元测试（标准库 unittest，85 个用例）
+├─ tests/                      # 单元测试（标准库 unittest，87 个用例）
 ├─ docs/                       # GitHub Pages 示例页面（index.html + 预览图）
 └─ .github/workflows/          # CI 测试 + Pages 部署
 ```
