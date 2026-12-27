@@ -441,11 +441,22 @@ class TestPagesSite(unittest.TestCase):
     def test_docs_pages_files(self):
         root = Path(__file__).resolve().parent.parent
         index = (root / "docs" / "index.html").read_text(encoding="utf-8")
-        self.assertIn("检测本机服务并授权", index)
+        # 网页直接授权（无需下载）相关入口
+        self.assertIn("直接授权登录（网页版）", index)
+        self.assertIn("用二维码授权（网页版）", index)
+        self.assertIn("检测本机服务", index)
         self.assertIn("http://127.0.0.1:8765", index)
         self.assertIn("直接授权登录", index)
         self.assertIn("qrcode.min.js", index)
+        self.assertIn("phigros-core.js", index)
+        self.assertIn("PROFILE_RELAY", index)
+        self.assertIn("webStart", index)
         self.assertIn("demo.html", index)
+        self.assertTrue((root / "docs" / "phigros-core.js").exists())
+        self.assertTrue((root / "docs" / "songs.json").exists())
+        core_js = (root / "docs" / "phigros-core.js").read_text(encoding="utf-8")
+        for fn in ("parseSaveZip", "analyzeSaveZip", "recsToCsv", "md5", "decryptEntry"):
+            self.assertIn(fn, core_js)
         self.assertTrue((root / "docs" / "demo.html").exists())
         self.assertTrue((root / "docs" / "qrcode.min.js").exists())
         demo = (root / "docs" / "demo.html").read_text(encoding="utf-8")

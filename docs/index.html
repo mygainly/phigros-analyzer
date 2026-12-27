@@ -120,7 +120,9 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
     </div>
     <p class="error" id="error-box" hidden></p>
     <div class="actions">
-      <button id="btn-detect" type="button" class="btn primary" data-when="offline" hidden>检测本机服务并授权</button>
+      <button id="btn-web-login" type="button" class="btn primary" data-when="offline" hidden>直接授权登录（网页版）</button>
+      <button id="btn-web-qr" type="button" class="btn ghost" data-when="offline" hidden>用二维码授权（网页版）</button>
+      <button id="btn-detect" type="button" class="btn ghost" data-when="offline" hidden>检测本机服务</button>
       <button id="btn-login" type="button" class="btn primary" data-when="need_auth error" hidden>直接授权登录</button>
       <button id="btn-qr" type="button" class="btn ghost" data-when="need_auth error" hidden>用二维码授权</button>
       <button id="btn-retry" type="button" class="btn ghost" data-when="error" hidden>重试</button>
@@ -128,7 +130,7 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
       <a class="btn ghost" href="https://github.com/mygainly/phigros-analyzer/archive/refs/heads/main.zip">下载本机工具（ZIP）</a>
     </div>
     <p class="hint" data-when="need_auth error" hidden>点击「直接授权登录」会打开 TapTap 官方授权页：在页面上登录并点击确认即可自动完成导入；也可以选「用二维码授权」。</p>
-    <p class="hint" data-when="offline" hidden>已连接本机授权服务时，授权、下载云存档和分析都在这台电脑上完成，本页面只负责显示。若你还没启动本机服务，请按下方步骤操作后再点「检测本机服务并授权」。</p>
+    <p class="hint" data-when="offline" hidden>不用下载任何文件：点「直接授权登录（网页版）」即可在本页完成 TapTap 授权，授权后会在浏览器里直接下载并分析你的云存档。如果你已经运行了本机工具（start_taptap.bat），也可以点「检测本机服务」，借用本机工具生成完整可视化报告。</p>
   </section>
 
   <section class="card" id="builtin-card" hidden>
@@ -202,18 +204,26 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
       <span class="hint reauth-label">需要重新授权 / 切换账号？</span>
       <button id="btn-direct-done" type="button" class="btn ghost">直接授权登录</button>
       <button id="btn-qr-done" type="button" class="btn ghost">显示二维码授权</button>
+      <button id="btn-web-relogin" type="button" class="btn ghost" hidden>重新授权（网页版）</button>
+      <button id="btn-web-logout" type="button" class="btn ghost" hidden>退出登录</button>
     </div>
     <p class="hint" id="res-files"></p>
   </section>
 
   <section class="card" data-when="offline" hidden>
-    <h2>如何启动本机授权服务</h2>
+    <h2>直接在本页授权（无需下载任何文件）</h2>
     <ol class="steps">
-      <li>下载本项目：<a href="https://github.com/mygainly/phigros-analyzer/archive/refs/heads/main.zip">点这里下载 ZIP</a>，或者 <code>git clone https://github.com/mygainly/phigros-analyzer.git</code>（需要 Python 3.10+，无需安装其它依赖）</li>
-      <li>解压后双击 <code>start_taptap.bat</code>（或在该目录运行 <code>python main.py --web</code>）。它会启动一个只监听本机 <code>127.0.0.1:8765</code> 的临时服务，并打开本地授权页</li>
-      <li>保持那个窗口不要关，回到本页点击 <b>「检测本机服务并授权」</b>，授权界面就会在本页显示；你也可以直接用自动打开的本机页面完成授权</li>
+      <li>点上方 <b>「直接授权登录（网页版）」</b>（或「用二维码授权（网页版）」），在新开的 TapTap 官方授权页里登录并确认授权（也可以用手机 TapTap App 扫页面上的二维码）</li>
+      <li>确认后，你浏览器会直接完成：获取账号资料 → 登录 Phigros 云端 → 只读下载云存档 → <b>在浏览器里解密、解析并分析成绩</b>，结果直接显示在本页</li>
+      <li>登录会话只保存在<b>当前浏览器的本地存储</b>里，下次打开本页会自动导入你的数据；可以随时点「退出登录」清除</li>
     </ol>
-    <p class="hint">为什么要在本机运行？GitHub Pages 是纯静态网站，没有后台服务器；而 TapTap 的账号资料接口不允许浏览器跨域读取。授权和读取云存档需要在你自己的电脑上完成，本页面通过 <code>127.0.0.1</code> 与本机服务通信，账号数据不会经过任何第三方服务器。</p>
+    <p class="hint">无需安装、无需下载：所有解析和计算都在你的浏览器里完成，账号凭据只发往 TapTap / Phigros 官方接口。</p>
+    <h2 style="margin-top:18px">可选：本机工具（生成完整可视化报告）</h2>
+    <ol class="steps">
+      <li>下载本项目：<a href="https://github.com/mygainly/phigros-analyzer/archive/refs/heads/main.zip">点这里下载 ZIP</a>，或者 <code>git clone https://github.com/mygainly/phigros-analyzer.git</code>（需要 Python 3.10+）</li>
+      <li>解压后双击 <code>start_taptap.bat</code>（或运行 <code>python main.py --web</code>），它会启动只监听本机的 <code>127.0.0.1:8765</code> 临时服务</li>
+      <li>回到本页点 <b>「检测本机服务」</b>，即可在网页里使用本机工具，获得雷达图等完整可视化报告</li>
+    </ol>
   </section>
 
   <section class="card">
@@ -237,6 +247,7 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
   </footer>
 </main>
 <script src="qrcode.min.js"></script>
+<script src="phigros-core.js"></script>
 <script>
 (function () {
   var LOCAL = "http://127.0.0.1:8765";
@@ -247,6 +258,20 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
   var lastDoneKey = "";
   var pendingWindow = null;
   var builtinData = null;
+  var pageMode = "offline"; // "local" | "web" | "offline"
+  // 网页版授权使用的「账号资料跨域中继」地址（例如 https://phigros-analyzer-relay.xxx.workers.dev）
+  // 部署方法见仓库 serverless/README.md；留空时网页版授权不可用（会提示部署说明）
+  var PROFILE_RELAY = "";
+  var WEB_CLIENT_ID = "rAK3FfdieFob2Nn8Am";
+  var WEB_ACCOUNTS = "https://accounts.tapapis.cn";
+  var WEB_API_HOST = "https://open.tapapis.cn";
+  var WEB_LC_BASE = "https://rak3ffdi.cloud.tds1.tapapis.cn/1.1/";
+  var WEB_LC_APP_ID = "rAK3FfdieFob2Nn8Am";
+  var WEB_LC_APP_KEY = "Qr9AEqtuoSVS3zeD6iVbM4ZC0AtkJcQ89tywVyi0";
+  var SESSION_KEY = "phigros-analyzer-session-v1";
+  var webFlowId = 0;
+  var webLastResult = null;
+  var songsDbPromise = null;
 
   function $(id) { return document.getElementById(id); }
 
@@ -266,15 +291,16 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
   }
 
   function renderOffline(extraMessage) {
+    pageMode = "offline";
     connected = false;
     currentQr = null;
     applyVisibility("offline");
     document.body.setAttribute("data-stage", "offline");
-    $("status-message").textContent = extraMessage || "未检测到本机授权服务";
+    $("status-message").textContent = extraMessage || "可以直接在本页授权登录 TapTap（无需下载）";
     $("spinner").style.display = "none";
     var errBox = $("error-box");
-    errBox.hidden = false;
-    errBox.textContent = "请先在本机启动授权服务（双击 start_taptap.bat，或运行 python main.py --web），启动后点「检测本机服务并授权」。";
+    errBox.hidden = true;
+    errBox.textContent = "";
     $("qr-code").textContent = "—";
     $("qr-expire").textContent = "";
     if (pendingWindow) { try { if (!pendingWindow.closed) pendingWindow.close(); } catch (e) {} pendingWindow = null; }
@@ -328,12 +354,38 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
     }
   }
 
-  function renderSummary(sm) {
+  function setBlobLink(id, text, filename, mime) {
+    var el = $(id);
+    if (el.dataset && el.dataset.blobUrl) { try { URL.revokeObjectURL(el.dataset.blobUrl); } catch (e) {} }
+    var url = URL.createObjectURL(new Blob([text], { type: mime }));
+    if (el.dataset) el.dataset.blobUrl = url;
+    el.href = url;
+    el.setAttribute("download", filename);
+  }
+
+  function renderSummary(sm, source) {
     fillSummary("res", sm);
-    $("link-report").href = LOCAL + "/report";
-    $("link-csv").href = LOCAL + "/recommendations.csv";
-    $("link-md").href = LOCAL + "/recommendations.md";
-    $("res-files").textContent = "报告与推荐文件保存在本机工具的输出目录：" + (sm.files && sm.files.out_dir ? sm.files.out_dir : "out");
+    var web = source === "web";
+    $("btn-direct-done").hidden = web;
+    $("btn-qr-done").hidden = web;
+    $("btn-web-relogin").hidden = !web;
+    $("btn-web-logout").hidden = !web;
+    if (web) {
+      $("link-report").style.display = "none";
+      if (webLastResult && window.PhigrosCore) {
+        setBlobLink("link-csv", PhigrosCore.recsToCsv(webLastResult.recommendations), "recommendations.csv", "text/csv;charset=utf-8");
+        setBlobLink("link-md", PhigrosCore.recsToMarkdown(webLastResult.recommendations, webLastResult.summary, 10), "recommendations.md", "text/markdown;charset=utf-8");
+      }
+      $("res-files").textContent = "已在浏览器中完成解密、解析与分析（无需安装任何东西）；推荐 CSV / Markdown 可直接下载。登录会话只保存在本浏览器的本地存储中，可随时点「退出登录」清除。";
+    } else {
+      $("link-report").style.display = "";
+      $("link-report").href = LOCAL + "/report";
+      $("link-csv").removeAttribute("download");
+      $("link-md").removeAttribute("download");
+      $("link-csv").href = LOCAL + "/recommendations.csv";
+      $("link-md").href = LOCAL + "/recommendations.md";
+      $("res-files").textContent = "报告与推荐文件保存在本机工具的输出目录：" + (sm.files && sm.files.out_dir ? sm.files.out_dir : "out");
+    }
   }
 
   function renderBuiltin(sm) {
@@ -351,8 +403,10 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
     }).catch(function () {});
   }
 
-  function render(s) {
-    connected = true;
+  function render(s, source) {
+    var src = source || "local";
+    pageMode = src === "web" ? "web" : "local";
+    connected = src !== "web";
     failCount = 0;
     $("builtin-card").hidden = true;
     applyVisibility(s.stage);
@@ -392,15 +446,16 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
     }
 
     if (s.stage === "done" && s.summary) {
-      var key = JSON.stringify(s.summary);
-      if (key !== lastDoneKey) { lastDoneKey = key; renderSummary(s.summary); }
+      var key = src + "|" + JSON.stringify(s.summary);
+      if (key !== lastDoneKey) { lastDoneKey = key; renderSummary(s.summary, src); }
     }
   }
 
   function poll() {
+    if (pageMode === "web") return;
     if (document.body.getAttribute("data-stage") === "detecting") return;
     apiJson("/api/state").then(function (s) {
-      if (s && s.stage) render(s);
+      if (s && s.stage) render(s, "local");
     }).catch(function () {
       failCount += 1;
       if (connected && failCount >= 2) renderOffline("与本机授权服务的连接已断开，请重新启动 start_taptap.bat");
@@ -410,7 +465,7 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
 
   function detect() {
     return apiJson("/api/state").then(function (s) {
-      if (s && s.stage) { render(s); return s; }
+      if (s && s.stage) { render(s, "local"); return s; }
       throw new Error("bad state");
     });
   }
@@ -447,22 +502,297 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
     });
   }
 
+
+  // ------------------------------------------------------------------
+  // 网页直接授权（纯浏览器：TapTap 设备码 → 资料中继 → LeanCloud → 云存档 → 浏览器内分析）
+  // ------------------------------------------------------------------
+  function webRandomBytes(n) {
+    var a = new Uint8Array(n);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+    else for (var i = 0; i < n; i++) a[i] = Math.floor(Math.random() * 256);
+    return a;
+  }
+  function webRandomHex(n) {
+    return Array.prototype.map.call(webRandomBytes(n), function (b) { return (b < 16 ? "0" : "") + b.toString(16); }).join("");
+  }
+  function webBytesToB64(bytes) {
+    var s = "";
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s);
+  }
+  function webSleep(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+
+  async function webBuildMacAuth(url, method, kid, macKey) {
+    var u = new URL(url);
+    var time = String(Math.floor(Date.now() / 1000)).padStart(10, "0");
+    var nonce = webBytesToB64(webRandomBytes(16));
+    var port = u.port || (u.protocol === "https:" ? "443" : "80");
+    var uri = u.pathname + u.search;
+    var base = time + "\n" + nonce + "\n" + method + "\n" + uri + "\n" + u.hostname + "\n" + port + "\n\n";
+    var enc = new TextEncoder();
+    var key = await crypto.subtle.importKey("raw", enc.encode(macKey), { name: "HMAC", hash: "SHA-1" }, false, ["sign"]);
+    var sig = await crypto.subtle.sign("HMAC", key, enc.encode(base));
+    var mac = webBytesToB64(new Uint8Array(sig));
+    return 'MAC id="' + kid + '", ts="' + time + '", nonce="' + nonce + '", mac="' + mac + '"';
+  }
+
+  async function webRequestQr() {
+    var deviceId = webRandomHex(16);
+    var fd = new FormData();
+    fd.append("client_id", WEB_CLIENT_ID);
+    fd.append("response_type", "device_code");
+    fd.append("scope", "public_profile");
+    fd.append("version", "2.1");
+    fd.append("platform", "unity");
+    fd.append("info", JSON.stringify({ device_id: deviceId }));
+    var resp = await fetch(WEB_ACCOUNTS + "/oauth2/v1/device/code", { method: "POST", body: fd });
+    var payload = await resp.json().catch(function () { return {}; });
+    var inner = payload && payload.data && typeof payload.data === "object" ? payload.data : payload;
+    if (!inner || !inner.device_code || !inner.qrcode_url) {
+      var err = (payload.data && payload.data.error) || payload.error || ("HTTP " + resp.status);
+      throw new Error("TapTap 拒绝了登录请求：" + err);
+    }
+    return {
+      device_code: inner.device_code, device_id: deviceId, url: inner.qrcode_url,
+      user_code: inner.user_code || "", expires_in: inner.expires_in || 300, interval: inner.interval || 1,
+      created_at: Date.now() / 1000
+    };
+  }
+
+  async function webPollOnce(qr) {
+    var fd = new FormData();
+    fd.append("grant_type", "device_token");
+    fd.append("client_id", WEB_CLIENT_ID);
+    fd.append("secret_type", "hmac-sha-1");
+    fd.append("code", qr.device_code);
+    fd.append("version", "1.0");
+    fd.append("platform", "unity");
+    fd.append("info", JSON.stringify({ device_id: qr.device_id }));
+    var resp = await fetch(WEB_ACCOUNTS + "/oauth2/v1/token", { method: "POST", body: fd });
+    var payload = await resp.json().catch(function () { return {}; });
+    var inner = payload && payload.data && typeof payload.data === "object" ? payload.data : payload;
+    if (inner && inner.access_token && inner.mac_key) return { token: inner };
+    var err = String((inner && inner.error) || payload.error || "") + " " + String((inner && inner.error_description) || "");
+    var low = err.toLowerCase();
+    if (low.indexOf("slow_down") >= 0) return { slow: true };
+    if (/(expired|denied|invalid|unauthorized|revoked)/.test(low)) throw new Error("TapTap 登录失败：" + err.trim());
+    return { pending: true };
+  }
+
+  async function webPollLoop(qr, flowId) {
+    var interval = qr.interval || 1;
+    while (flowId === webFlowId) {
+      if (Date.now() / 1000 >= qr.created_at + qr.expires_in) {
+        render({ stage: "error", message: "二维码已过期", qr: null,
+          error: "二维码已过期，请点击「重新获取二维码」或「直接授权登录」。" }, "web");
+        return;
+      }
+      var res;
+      try { res = await webPollOnce(qr); } catch (e) {
+        if (flowId === webFlowId) render({ stage: "error", message: "登录失败", error: e.message || String(e), qr: null }, "web");
+        return;
+      }
+      if (flowId !== webFlowId) return;
+      if (res.token) { webAfterToken(res.token, flowId); return; }
+      if (res.slow) interval += 1;
+      await webSleep(Math.max(0, Math.min(interval, qr.created_at + qr.expires_in - Date.now() / 1000)) * 1000);
+    }
+  }
+
+  async function webGetProfile(token) {
+    var profileUrl = WEB_API_HOST + "/account/profile/v1?client_id=" + WEB_CLIENT_ID;
+    var auth = await webBuildMacAuth(profileUrl, "GET", token.kid || "", token.mac_key || "");
+    var resp = await fetch(PROFILE_RELAY.replace(/\/+$/, "") + "/profile?url=" + encodeURIComponent(profileUrl), {
+      method: "GET", headers: { "Authorization": auth }
+    });
+    var payload = await resp.json().catch(function () { return null; });
+    if (!resp.ok || !payload) {
+      var err = payload && (payload.error || (payload.data && payload.data.error));
+      throw new Error("通过中继获取 TapTap 账号资料失败（HTTP " + resp.status + (err ? "，" + err : "") + "）");
+    }
+    var inner = payload.data && typeof payload.data === "object" ? payload.data : payload;
+    if (!inner || !(inner.openid || inner.unionid)) {
+      var e2 = payload.error || (payload.data && payload.data.error) || "缺少 openid / unionid";
+      throw new Error("TapTap 账号资料响应异常：" + e2);
+    }
+    return inner;
+  }
+
+  async function webLeanCloudLogin(profile, token) {
+    var authData = Object.assign({}, profile, token);
+    var ts = Math.floor(Date.now() / 1000);
+    var sign = PhigrosCore.md5(String(ts) + WEB_LC_APP_KEY) + "," + ts;
+    var resp = await fetch(WEB_LC_BASE + "users", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-LC-Id": WEB_LC_APP_ID, "X-LC-Sign": sign },
+      body: JSON.stringify({ authData: { taptap: authData } })
+    });
+    var payload = await resp.json().catch(function () { return {}; });
+    if (payload.error) throw new Error("Phigros 云端登录被拒绝：" + payload.error);
+    if (!payload.sessionToken) throw new Error("Phigros 云端没有返回 sessionToken");
+    return {
+      sessionToken: payload.sessionToken, objectId: payload.objectId || "",
+      nickname: profile.name || profile.nickname || payload.nickname || ""
+    };
+  }
+
+  async function webAfterToken(token, flowId) {
+    render({ stage: "authorizing", message: "TapTap 已确认，正在获取账号资料…", qr: null }, "web");
+    try {
+      var profile = await webGetProfile(token);
+      if (flowId !== webFlowId) return;
+      render({ stage: "authorizing", message: "正在登录 Phigros 云端…" }, "web");
+      var login = await webLeanCloudLogin(profile, token);
+      if (flowId !== webFlowId) return;
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+          sessionToken: login.sessionToken, nickname: login.nickname || "", savedAt: Date.now()
+        }));
+      } catch (e) {}
+      await webLoadWithSession(login.sessionToken, flowId, login.nickname || "");
+    } catch (e) {
+      if (flowId === webFlowId) render({ stage: "error", message: "网页授权失败", error: e.message || String(e), qr: null }, "web");
+    }
+  }
+
+  async function webLoadWithSession(sessionToken, flowId, nickname) {
+    var lcHeaders = { "X-LC-Id": WEB_LC_APP_ID, "X-LC-Key": WEB_LC_APP_KEY, "X-LC-Session": sessionToken, "Accept": "application/json" };
+    render({ stage: "fetching", message: "正在读取你的 Phigros 云存档记录…", qr: null }, "web");
+    var meResp = await fetch(WEB_LC_BASE + "users/me", { headers: lcHeaders });
+    var me = await meResp.json().catch(function () { return {}; });
+    if (me.error) {
+      if (/session|token|user/i.test(String(me.error)) || me.code === 211 || me.code === 206) {
+        webClearSession();
+        throw new Error("保存的登录会话已失效，请重新授权登录。");
+      }
+      throw new Error("读取账号信息失败：" + me.error);
+    }
+    var myId = me.objectId;
+    if (!myId) throw new Error("无法获取当前账号 id");
+    var nick = nickname || me.nickname || "";
+    var where = JSON.stringify({ user: { "__type": "Pointer", "className": "_User", "objectId": myId } });
+    var savesResp = await fetch(WEB_LC_BASE + "classes/_GameSave?limit=1&order=-updatedAt&where=" + encodeURIComponent(where), { headers: lcHeaders });
+    var saves = await savesResp.json().catch(function () { return {}; });
+    if (saves.error) throw new Error("查询云存档失败：" + saves.error);
+    var results = saves.results || [];
+    if (!results.length) throw new Error("这个账号还没有 Phigros 云存档。请先在游戏内登录 TapTap 并完成一次云存档同步，再回来重试。");
+    var rec = results[0];
+    if (!rec.user || rec.user.objectId !== myId) throw new Error("云端返回的存档不属于当前登录的账号，已中止导入。");
+    var url = rec.gameFile && rec.gameFile.url;
+    if (!url) throw new Error("云存档记录缺少下载地址");
+    if (flowId !== webFlowId) return;
+    render({ stage: "fetching", message: "正在下载云存档…" }, "web");
+    var zipResp = await fetch(url);
+    if (!zipResp.ok) throw new Error("下载云存档失败（HTTP " + zipResp.status + "）");
+    var zipBytes = new Uint8Array(await zipResp.arrayBuffer());
+    if (flowId !== webFlowId) return;
+    render({ stage: "analyzing", message: "正在浏览器中解密、解析并分析成绩…" }, "web");
+    var db = await webLoadSongs();
+    var res = await PhigrosCore.analyzeSaveZip(zipBytes, db, nick);
+    if (flowId !== webFlowId) return;
+    webLastResult = res;
+    render({ stage: "done", message: "分析完成！（网页直接分析，数据只保存在本机浏览器）", qr: null, error: "", summary: res.summary }, "web");
+  }
+
+  function webLoadSongs() {
+    if (!songsDbPromise) {
+      songsDbPromise = fetch("songs.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (raw) {
+        return PhigrosCore.buildDb(raw);
+      });
+    }
+    return songsDbPromise;
+  }
+
+  function webSavedSession() {
+    try {
+      var s = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+      if (s && s.sessionToken) return s;
+    } catch (e) {}
+    return null;
+  }
+  function webClearSession() {
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+  }
+
+  function webStart(openTab) {
+    if (!PROFILE_RELAY || !window.PhigrosCore) {
+      pageMode = "web";
+      render({ stage: "error", message: "网页授权尚未配置跨域中继", qr: null,
+        error: "TapTap 的账号资料接口（open.tapapis.cn）不允许浏览器跨域读取，所以纯网页授权还需要一个小型「跨域中继」：请按仓库 serverless/README.md 部署免费的 Cloudflare Worker，并把地址填入 docs/index.html 里的 PROFILE_RELAY。也可以先用本机工具（start_taptap.bat）授权。" }, "web");
+      return;
+    }
+    webFlowId += 1;
+    var flowId = webFlowId;
+    var w = null;
+    if (openTab) {
+      try { w = window.open("about:blank", "_blank"); } catch (e) { w = null; }
+      if (w) {
+        try { w.document.write("<p style='font-family:sans-serif;padding:24px;color:#333'>正在打开 TapTap 授权页…</p>"); } catch (e) {}
+      }
+    }
+    pendingWindow = w;
+    render({ stage: "waiting", message: "正在向 TapTap 申请授权…", qr: null, error: "" }, "web");
+    webRequestQr().then(function (qr) {
+      if (flowId !== webFlowId) return;
+      render({ stage: "waiting", message: "请使用 TapTap App 扫码，或在 TapTap 授权页中登录并点击确认",
+        qr: { url: qr.url, user_code: qr.user_code, expires_at: qr.created_at + qr.expires_in } }, "web");
+      webPollLoop(qr, flowId);
+    }).catch(function (e) {
+      if (flowId !== webFlowId) return;
+      render({ stage: "error", message: "获取授权二维码失败", error: e.message || String(e), qr: null }, "web");
+    });
+  }
+
+  function webAutoResume() {
+    var saved = webSavedSession();
+    if (!saved || !window.PhigrosCore) return false;
+    pageMode = "web";
+    webFlowId += 1;
+    var flowId = webFlowId;
+    webLoadWithSession(saved.sessionToken, flowId, saved.nickname || "").catch(function (e) {
+      if (flowId === webFlowId) render({ stage: "error", message: "自动导入失败", error: e.message || String(e), qr: null }, "web");
+    });
+    return true;
+  }
+
+  function webRetry() {
+    if (!webAutoResume()) renderOffline();
+  }
+
+  function webLogout() {
+    webFlowId += 1;
+    webClearSession();
+    webLastResult = null;
+    renderOffline();
+    $("status-message").textContent = "已退出登录并清除本机浏览器保存的会话";
+    if (builtinData) $("builtin-card").hidden = false;
+  }
+
   $("btn-detect").addEventListener("click", detectAndStart);
-  $("btn-login").addEventListener("click", openDirectLogin);
-  $("btn-qr").addEventListener("click", startQrOnly);
-  $("btn-refresh").addEventListener("click", startQrOnly);
+  $("btn-web-login").addEventListener("click", function () { webStart(true); });
+  $("btn-web-qr").addEventListener("click", function () { webStart(false); });
+  $("btn-login").addEventListener("click", function () { if (pageMode === "web") webStart(true); else openDirectLogin(); });
+  $("btn-qr").addEventListener("click", function () { if (pageMode === "web") webStart(false); else startQrOnly(); });
+  $("btn-refresh").addEventListener("click", function () { if (pageMode === "web") webStart(false); else startQrOnly(); });
   $("btn-retry").addEventListener("click", function () {
+    if (pageMode === "web") { webRetry(); return; }
     apiJson("/api/start", "POST").then(function (s) { if (s) render(s); }).catch(function () { renderOffline(); });
   });
   $("btn-direct-done").addEventListener("click", openDirectLogin);
   $("btn-qr-done").addEventListener("click", startQrOnly);
+  $("btn-web-relogin").addEventListener("click", function () { webStart(true); });
+  $("btn-web-logout").addEventListener("click", webLogout);
 
   setInterval(updateCountdown, 500);
   setInterval(poll, 1000);
 
-  // 首次加载：自动加载站点内置的 Birdfish 数据，并检测本机服务是否在运行
+  // 首次加载：自动加载站点内置的 Birdfish 数据，并检测本机服务是否在运行；
+  // 没有本机服务时，如果此浏览器保存过网页版登录会话，会自动导入该账号的数据
   loadBuiltin();
-  detect().then(function (s) { render(s); }).catch(function () { renderOffline(); });
+  detect().then(function (s) { render(s, "local"); }).catch(function () {
+    renderOffline();
+    webAutoResume();
+  });
 })();
 </script>
 </body>

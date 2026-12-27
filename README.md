@@ -1,6 +1,6 @@
 # Phigros 账号分析器 · phigros-analyzer
 
-一个 **零第三方依赖** 的 Phigros 账号分析工具：**在本地网页里点击按钮授权 TapTap 账号，直接导入自己的云端存档**（也可以读本地存档或成绩 JSON），计算 RKS / B19，用图表直观展示账号的**优势与短板**，并导出一份「现在应该练哪些曲子」的推荐清单。
+一个 **零第三方依赖** 的 Phigros 账号分析工具：**在网页里点击按钮授权 TapTap 账号，直接导入自己的云端存档**（也可以读本地存档或成绩 JSON），计算 RKS / B19，用图表直观展示账号的**优势与短板**，并导出一份「现在应该练哪些曲子」的推荐清单。
 
 > 非官方工具，与 Pigeon Games 无关。分析计算全部在本地完成，不会上传成绩；导入 TapTap 账号时只会以只读方式访问 TapTap / Phigros 官方云端接口来读取你自己的存档，不会修改云端数据。
 
@@ -13,7 +13,8 @@
 ## ✨ 功能
 
 - **读取多种成绩来源**
-  - **`--web`：本地网页授权**（推荐）—— 运行后打开一个本机网页，点击页面上的 **「直接授权登录」** 按钮打开 TapTap 官方授权页（或直接扫页面上的二维码）→ 确认后自动下载云存档、生成分析报告并展示要点
+  - **网页直接授权（无需下载任何文件）**：打开 GitHub Pages 页面点 **「直接授权登录（网页版）」**，在浏览器里完成 TapTap 授权 → 只读下载云存档 → 在浏览器里解密、解析、分析并展示 RKS / 画像 / 推荐，可下载 CSV / Markdown；会话保存在本浏览器，下次自动导入（需要 `serverless/` 里的一个免费跨域中继，部署一次后所有访问者都可用）
+  - **`--web`：本地网页授权** —— 运行后打开一个本机网页，点击页面上的 **「直接授权登录」** 按钮打开 TapTap 官方授权页（或直接扫页面上的二维码）→ 确认后自动下载云存档、生成分析报告并展示要点
   - **`--taptap`：终端里完成 TapTap 扫码登录**，自动从 Phigros 云端拉取自己的存档并分析（支持国服 / 国际服；登录会话保存在本机，下次免扫码）
   - Phigros 备份存档 `zip`（自动解密 `gameRecord` / `user` / `gameProgress`，内置纯 Python 的 AES-256-CBC 实现）
   - 解密后的 `gameRecord` 二进制文件
@@ -92,7 +93,21 @@ Windows 上如果 `python` 不可用，可以试试 `py main.py ...`；或者直
 
 ## 📥 怎么导入自己的成绩？
 
-### 方式一：本地网页授权（推荐）
+### 方式零：网页直接授权（无需下载，打开 GitHub Pages 就能用）
+
+打开 <https://mygainly.github.io/phigros-analyzer/>：
+
+1. 点击 **「直接授权登录（网页版）」**（或「用二维码授权（网页版）」），在新打开的 TapTap 官方授权页登录并确认授权
+2. 页面会**在你的浏览器里**依次完成：获取 TapTap 账号资料 → 登录 Phigros 云端 → 只读查询并下载你自己的云存档 → 解密 zip → 解析 `gameRecord` → 计算 RKS / B19、六维画像、优势短板与练习推荐，并直接显示结果
+3. 推荐 CSV / Markdown 可在结果区直接下载；登录会话只保存在当前浏览器的 `localStorage` 中（可随时点「退出登录」清除），下次打开页面自动导入
+4. 未登录时页面会自动展示站点内置的 Birdfish 数据作为预览
+
+> **一次性部署说明**：浏览器可以直接调用 TapTap 设备码接口与 Phigros 的 LeanCloud 接口（它们返回 CORS 头），但 TapTap 的账号资料接口 `open.tapapis.cn` **没有 CORS 头**，浏览器无法直接读取。所以网页版授权需要一个只转发这一个请求的小中继：
+> 按 [`serverless/README.md`](serverless/README.md) 在 Cloudflare Workers 免费版粘贴 `serverless/cloudflare-worker.mjs`（约 2 分钟，不用下载），把得到的地址填到 `docs/index.html` 里的 `PROFILE_RELAY` 即可。
+> 中继只转发 `open.tapapis.cn/account/profile/v1`，不记录任何令牌；其它接口仍由浏览器直连官方域名。
+> 在配置中继之前，网页版的授权按钮会提示部署说明，本机工具方式（见下方方式一）不受影响。
+
+### 方式一：本地网页授权（本机工具）
 
 ```bash
 python main.py --web
@@ -247,10 +262,12 @@ phigros-analyzer/
 │  ├─ sample_scores.json       # 成绩 JSON 格式示例
 │  └─ demo_save.zip            # 合成的示例备份存档（加密 zip）
 ├─ tools/build_song_db.py      # 合并原始曲目资料生成 data/songs.json
-├─ tests/                      # 单元测试（标准库 unittest，105 个用例）
-├─ docs/                       # GitHub Pages：index.html 授权入口页（自动加载 Birdfish 数据）、
+├─ tests/                      # 单元测试（标准库 unittest，107 个用例）
+├─ docs/                       # GitHub Pages：index.html 授权入口页（网页直接授权 + 自动加载 Birdfish 数据）、
+│                              #   phigros-core.js（浏览器端解密/解析/分析/推荐）、songs.json（曲库）、
 │                              #   birdfish.html / birdfish.json / birdfish_recommendations.*（Birdfish 的账号数据）、
 │                              #   demo.html 合成示例报告、qrcode.min.js
+├─ serverless/                 # 网页版授权所需的跨域中继（Cloudflare Worker 源码 + 部署说明）
 └─ .github/workflows/          # CI 测试 + Pages 部署
 ```
 
@@ -278,7 +295,7 @@ python tools/build_song_db.py --info info.csv --songlist songlist.json
 python -m unittest discover -s tests
 ```
 
-覆盖：AES 测试向量与往返加解密、`gameRecord` 二进制读写与未知尾部跳过、zip 存档读写、各种输入格式识别、RKS / B19 公式、六维分析与推荐算法的边界情况、HTML 转义、TapTap 登录协议与本地会话（用假网络层模拟，不发真实请求）、本地网页服务（状态机、HTTP 路由、二维码刷新、错误处理）、命令行端到端流程。CI 会在 Python 3.10–3.14 上自动运行。
+覆盖：AES 测试向量与往返加解密、`gameRecord` 二进制读写与未知尾部跳过、zip 存档读写、各种输入格式识别、RKS / B19 公式、六维分析与推荐算法的边界情况、HTML 转义、TapTap 登录协议与本地会话（用假网络层模拟，不发真实请求）、本地网页服务（状态机、HTTP 路由、二维码刷新、错误处理）、命令行端到端流程；有 Node.js 时还会测试浏览器端核心 `docs/phigros-core.js` 与 Python 实现结果一致，以及 Cloudflare Worker 中继的逻辑。CI 会在 Python 3.10–3.14 上自动运行。
 
 ---
 
