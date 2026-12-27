@@ -547,10 +547,12 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
     var payload = await resp.json().catch(function () { return {}; });
     var inner = payload && payload.data && typeof payload.data === "object" ? payload.data : payload;
     if (inner && inner.access_token && inner.mac_key) return { token: inner };
-    var err = String((inner && inner.error) || payload.error || "") + " " + String((inner && inner.error_description) || "");
-    var low = err.toLowerCase();
+    // 只根据 error 错误码判断状态；error_description 里可能带 "InvalidArgument" 等字样，不能拿来做关键词匹配
+    var code = String((inner && inner.error) || payload.error || "").trim();
+    var low = code.toLowerCase();
     if (low.indexOf("slow_down") >= 0) return { slow: true };
-    if (/(expired|denied|invalid|unauthorized|revoked)/.test(low)) throw new Error("TapTap 登录失败：" + err.trim());
+    if (low.indexOf("authorization_pending") >= 0 || low === "pending") return { pending: true };
+    if (/(expired|denied|invalid|unauthorized|revoked)/.test(low)) throw new Error("TapTap 登录失败：" + code);
     return { pending: true };
   }
 
