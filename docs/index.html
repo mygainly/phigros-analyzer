@@ -133,34 +133,6 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
     <p class="hint" data-when="offline" hidden>不用下载任何文件：点「直接授权登录（网页版）」即可在本页完成 TapTap 授权，授权后会在浏览器里直接下载并分析你的云存档。如果你已经运行了本机工具（start_taptap.bat），也可以点「检测本机服务」，借用本机工具生成完整可视化报告。</p>
   </section>
 
-  <section class="card" id="builtin-card" hidden>
-    <p class="eyebrow">站点内置账号数据（自动加载）· <span id="b-name">Birdfish</span></p>
-    <div class="done-head">
-      <div>
-        <div class="hero"><span id="b-rks">0.000</span><small>RKS</small></div>
-      </div>
-      <div class="kpis">
-        <div class="kpi"><div class="kpi-label">有效成绩</div><div class="kpi-value" id="b-played">-</div></div>
-        <div class="kpi"><div class="kpi-label">FC</div><div class="kpi-value" id="b-fc">-</div></div>
-        <div class="kpi"><div class="kpi-label">φ</div><div class="kpi-value" id="b-phi">-</div></div>
-        <div class="kpi"><div class="kpi-label">已玩曲目</div><div class="kpi-value" id="b-songs">-</div></div>
-      </div>
-    </div>
-    <p class="persona"><b id="b-persona">—</b><span id="b-persona-desc"></span></p>
-    <div class="grid2">
-      <div><h3>优势</h3><ul id="b-strengths" class="bullets"></ul></div>
-      <div><h3>待提升</h3><ul id="b-weaknesses" class="bullets"></ul></div>
-    </div>
-    <h3>今日练习推荐 Top 5</h3>
-    <ol id="b-recs" class="recs"></ol>
-    <div class="actions">
-      <a class="btn primary" href="birdfish.html" target="_blank" rel="noopener">打开完整报告 ↗</a>
-      <a class="btn ghost" href="birdfish_recommendations.csv" target="_blank" rel="noopener">下载推荐 CSV</a>
-      <a class="btn ghost" href="birdfish_recommendations.md" target="_blank" rel="noopener">下载推荐 Markdown</a>
-    </div>
-    <p class="hint" id="b-files">这是站点内置的 Birdfish 账号分析数据（来自 Birdfish 的 TapTap 云存档，分析完成后自动加载）；启动本机服务并授权 TapTap 后，上方会显示你自己的实时数据。</p>
-  </section>
-
   <section class="card" data-when="waiting" hidden>
     <h2>用 TapTap App 扫码授权</h2>
     <div class="qr-row">
@@ -217,7 +189,7 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
       <li>确认后，你浏览器会直接完成：获取账号资料 → 登录 Phigros 云端 → 只读下载云存档 → <b>在浏览器里解密、解析并分析成绩</b>，结果直接显示在本页</li>
       <li>登录会话只保存在<b>当前浏览器的本地存储</b>里，下次打开本页会自动导入你的数据；可以随时点「退出登录」清除</li>
     </ol>
-    <p class="hint">无需安装、无需下载：所有解析和计算都在你的浏览器里完成，账号凭据只发往 TapTap / Phigros 官方接口。</p>
+    <p class="hint">无需安装、无需下载：所有解析和计算都在你的浏览器里完成，账号凭据只发往 TapTap / Phigros 官方接口。网页版授权需要站点维护者先完成一次「跨域中继」部署（见 <a href="https://github.com/mygainly/phigros-analyzer/blob/main/serverless/README.md" target="_blank" rel="noopener">serverless/README.md</a>）；未配置时会提示部署说明。</p>
     <h2 style="margin-top:18px">可选：本机工具（生成完整可视化报告）</h2>
     <ol class="steps">
       <li>下载本项目：<a href="https://github.com/mygainly/phigros-analyzer/archive/refs/heads/main.zip">点这里下载 ZIP</a>，或者 <code>git clone https://github.com/mygainly/phigros-analyzer.git</code>（需要 Python 3.10+）</li>
@@ -234,8 +206,7 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
       <div class="feature"><b>练习推荐导出</b>按个人水平估算目标与 RKS 提升，导出 CSV / Markdown 与可视化报告</div>
     </div>
     <div class="actions">
-      <a class="btn ghost" href="birdfish.html" target="_blank" rel="noopener">Birdfish 完整报告 ↗</a>
-      <a class="btn ghost" href="demo.html" target="_blank" rel="noopener">合成示例报告 ↗</a>
+      <a class="btn ghost" href="demo.html" target="_blank" rel="noopener">查看合成示例报告 ↗</a>
       <a class="btn ghost" href="https://github.com/mygainly/phigros-analyzer" target="_blank" rel="noopener">GitHub 仓库</a>
       <a class="btn ghost" href="https://github.com/mygainly/phigros-analyzer#readme" target="_blank" rel="noopener">使用说明</a>
     </div>
@@ -257,7 +228,6 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
   var currentQr = null;
   var lastDoneKey = "";
   var pendingWindow = null;
-  var builtinData = null;
   var pageMode = "offline"; // "local" | "web" | "offline"
   // 网页版授权使用的「账号资料跨域中继」地址（例如 https://phigros-analyzer-relay.xxx.workers.dev）
   // 部署方法见仓库 serverless/README.md；留空时网页版授权不可用（会提示部署说明）
@@ -304,7 +274,6 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
     $("qr-code").textContent = "—";
     $("qr-expire").textContent = "";
     if (pendingWindow) { try { if (!pendingWindow.closed) pendingWindow.close(); } catch (e) {} pendingWindow = null; }
-    $("builtin-card").hidden = !builtinData;
   }
 
   function updateCountdown() {
@@ -388,35 +357,32 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
     }
   }
 
-  function renderBuiltin(sm) {
-    fillSummary("b", sm);
-    $("b-files").textContent = "这是站点内置的 Birdfish 账号分析数据（分析于 " + (sm.generated_at || "2026-12-20") +
-      "，来自 Birdfish 自己的 TapTap 云存档）；启动本机服务并授权 TapTap 后，上方会显示你自己的实时数据。";
-  }
-
-  function loadBuiltin() {
-    fetch("birdfish.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (sm) {
-      if (!sm || typeof sm.rks === "undefined") return;
-      builtinData = sm;
-      renderBuiltin(sm);
-      if (document.body.getAttribute("data-stage") === "offline") $("builtin-card").hidden = false;
-    }).catch(function () {});
-  }
-
   function render(s, source) {
     var src = source || "local";
     pageMode = src === "web" ? "web" : "local";
     connected = src !== "web";
     failCount = 0;
-    $("builtin-card").hidden = true;
     applyVisibility(s.stage);
     document.body.setAttribute("data-stage", s.stage);
     $("status-message").textContent = s.message || "";
     var busy = ["starting", "waiting", "authorizing", "fetching", "analyzing"].indexOf(s.stage) >= 0;
     $("spinner").style.display = busy ? "" : "none";
     var errBox = $("error-box");
-    if (s.error) { errBox.hidden = false; errBox.textContent = s.error; }
-    else { errBox.hidden = true; errBox.textContent = ""; }
+    while (errBox.firstChild) errBox.removeChild(errBox.firstChild);
+    if (s.error) {
+      errBox.hidden = false;
+      errBox.appendChild(document.createTextNode(s.error));
+      if (s.errorLink) {
+        var linkEl = document.createElement("a");
+        linkEl.href = s.errorLink;
+        linkEl.target = "_blank";
+        linkEl.rel = "noopener noreferrer";
+        linkEl.textContent = " 查看部署说明（serverless/README.md）↗";
+        linkEl.style.color = "inherit";
+        linkEl.style.textDecoration = "underline";
+        errBox.appendChild(linkEl);
+      }
+    } else { errBox.hidden = true; errBox.textContent = ""; }
 
     if (s.qr && s.qr.url) {
       currentQr = s.qr;
@@ -718,7 +684,8 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
     if (!PROFILE_RELAY || !window.PhigrosCore) {
       pageMode = "web";
       render({ stage: "error", message: "网页授权尚未配置跨域中继", qr: null,
-        error: "TapTap 的账号资料接口（open.tapapis.cn）不允许浏览器跨域读取，所以纯网页授权还需要一个小型「跨域中继」：请按仓库 serverless/README.md 部署免费的 Cloudflare Worker，并把地址填入 docs/index.html 里的 PROFILE_RELAY。也可以先用本机工具（start_taptap.bat）授权。" }, "web");
+        errorLink: "https://github.com/mygainly/phigros-analyzer/blob/main/serverless/README.md",
+        error: "TapTap 的账号资料接口（open.tapapis.cn）不允许浏览器跨域读取，所以网页版授权（二维码 / 直接授权）需要先配置一个小型「跨域中继」：按 serverless/README.md 部署免费的 Cloudflare Worker（约 2 分钟），再把地址填入 docs/index.html 的 PROFILE_RELAY 即可。未配置前可以先用本机工具（start_taptap.bat）授权。" }, "web");
       return;
     }
     webFlowId += 1;
@@ -765,7 +732,6 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
     webLastResult = null;
     renderOffline();
     $("status-message").textContent = "已退出登录并清除本机浏览器保存的会话";
-    if (builtinData) $("builtin-card").hidden = false;
   }
 
   $("btn-detect").addEventListener("click", detectAndStart);
@@ -786,9 +752,8 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
   setInterval(updateCountdown, 500);
   setInterval(poll, 1000);
 
-  // 首次加载：自动加载站点内置的 Birdfish 数据，并检测本机服务是否在运行；
-  // 没有本机服务时，如果此浏览器保存过网页版登录会话，会自动导入该账号的数据
-  loadBuiltin();
+  // 首次加载：检测本机服务是否在运行；没有本机服务时，
+  // 如果此浏览器保存过网页版登录会话，会自动导入该账号的数据
   detect().then(function (s) { render(s, "local"); }).catch(function () {
     renderOffline();
     webAutoResume();
