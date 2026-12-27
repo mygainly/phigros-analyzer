@@ -1,0 +1,6 @@
+# Cloudflare Worker 跨域中继（网页版 TapTap 授权用）
+# 可在 Cloudflare 控制台「Workers & Pages → Create Worker」粘贴 serverless/cloudflare-worker.mjs，
+# 或使用 README 里的一键部署按钮 / `npx wrangler deploy` 部署本配置。
+name = "phigros-relay"
+main = "serverless/cloudflare-worker.mjs"
+compatibility_date = "2026-12-01"

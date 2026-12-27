@@ -101,10 +101,22 @@ Windows 上如果 `python` 不可用，可以试试 `py main.py ...`；或者直
 2. 页面会**在你的浏览器里**依次完成：获取 TapTap 账号资料 → 登录 Phigros 云端 → 只读查询并下载你自己的云存档 → 解密 zip → 解析 `gameRecord` → 计算 RKS / B19、六维画像、优势短板与练习推荐，并直接显示结果
 3. 推荐 CSV / Markdown 可在结果区直接下载；登录会话只保存在当前浏览器的 `localStorage` 中（可随时点「退出登录」清除），下次打开页面自动导入
 
-> **一次性部署说明**：浏览器可以直接调用 TapTap 设备码接口与 Phigros 的 LeanCloud 接口（它们返回 CORS 头），但 TapTap 的账号资料接口 `open.tapapis.cn` **没有 CORS 头**，浏览器无法直接读取。所以网页版授权需要一个只转发这一个请求的小中继：
-> 按 [`serverless/README.md`](serverless/README.md) 在 Cloudflare Workers 免费版粘贴 `serverless/cloudflare-worker.mjs`（约 2 分钟，不用下载），把得到的地址填到 `docs/index.html` 里的 `PROFILE_RELAY` 即可。
+> **一次性部署说明**（部署好后所有访问者都能「一键授权」，无需下载任何东西）：浏览器可以直接调用 TapTap 设备码接口与 Phigros 的 LeanCloud 接口（它们返回 CORS 头），但 TapTap 的账号资料接口 `open.tapapis.cn` **没有 CORS 头**，浏览器无法直接读取。所以网页版授权需要一个只转发这一个请求的小中继：
+>
+> **方式 A（一键部署，推荐）**：点击 [![Deploy to Cloudflare Workers](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/mygainly/phigros-analyzer) ，用 Cloudflare 账号登录并按提示点 Deploy（仓库根目录已带 `wrangler.toml`，入口是 `serverless/cloudflare-worker.mjs`），完成后复制得到的 `https://phigros-relay.xxx.workers.dev` 地址，填到 `docs/index.html` 里的 `PROFILE_RELAY = ""` 引号内并 push。
+> **方式 B（手动粘贴，约 2 分钟）**：按 [`serverless/README.md`](serverless/README.md) 在 Cloudflare Workers 控制台新建 Worker，粘贴 `serverless/cloudflare-worker.mjs` 的内容并 Deploy。
+>
 > 中继只转发 `open.tapapis.cn/account/profile/v1`，不记录任何令牌；其它接口仍由浏览器直连官方域名。
 > 在配置中继之前，网页版的授权按钮会提示部署说明，本机工具方式（见下方方式一）不受影响。
+
+### 📱 在 iPhone / Android 上安装成 App（PWA）
+
+页面内置了 PWA 支持（`manifest.webmanifest` + Service Worker + App 图标）：
+
+- **iPhone**：用 **Safari** 打开 <https://mygainly.github.io/phigros-analyzer/> → 底部「分享」→ **添加到主屏幕** → 桌面会出现「Phigros分析」图标，点开是全屏独立界面（无需 App Store、无需签名；界面资源可离线打开，授权仍需联网）
+- **Android**：Chrome 菜单 →「添加到主屏幕 / 安装应用」
+
+> 说明：受 iOS 限制，在 Windows 上无法编译并签名真正上架 App Store 的原生 `.ipa`（需要 macOS + Xcode + Apple 开发者签名）。PWA 是 iPhone 上免签名「像 App 一样安装使用」的标准方案；它和网页共用同一套浏览器端分析引擎与授权流程。
 
 ### 方式一：本地网页授权（本机工具）
 
@@ -262,10 +274,12 @@ phigros-analyzer/
 │  └─ demo_save.zip            # 合成的示例备份存档（加密 zip）
 ├─ tools/build_song_db.py      # 合并原始曲目资料生成 data/songs.json
 ├─ tests/                      # 单元测试（标准库 unittest，107 个用例）
-├─ docs/                       # GitHub Pages：index.html 授权入口页（网页直接授权 + 本机工具入口）、
+├─ docs/                       # GitHub Pages / PWA：index.html 授权入口页（网页直接授权 + 本机工具入口）、
 │                              #   phigros-core.js（浏览器端解密/解析/分析/推荐）、songs.json（曲库）、
+│                              #   manifest.webmanifest、sw.js、icon-*.png、apple-touch-icon.png（PWA / iPhone 主屏幕图标）、
 │                              #   demo.html 合成示例报告、qrcode.min.js
 ├─ serverless/                 # 网页版授权所需的跨域中继（Cloudflare Worker 源码 + 部署说明）
+├─ wrangler.toml / package.json # Cloudflare「一键部署」按钮使用的 Worker 配置
 └─ .github/workflows/          # CI 测试 + Pages 部署
 ```
 

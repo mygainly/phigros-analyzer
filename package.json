@@ -1,0 +1,9 @@
+{
+  "name": "phigros-analyzer-relay",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cloudflare Worker relay for the Phigros analyzer web page (TapTap profile CORS)",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  }
+}

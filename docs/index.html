@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Phigros 账号分析器 · TapTap 授权登录</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#257de0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Phigros分析">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <style>
 :root { color-scheme: light dark; }
 body {
@@ -190,6 +198,7 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
       <li>登录会话只保存在<b>当前浏览器的本地存储</b>里，下次打开本页会自动导入你的数据；可以随时点「退出登录」清除</li>
     </ol>
     <p class="hint">无需安装、无需下载：所有解析和计算都在你的浏览器里完成，账号凭据只发往 TapTap / Phigros 官方接口。网页版授权需要站点维护者先完成一次「跨域中继」部署（见 <a href="https://github.com/mygainly/phigros-analyzer/blob/main/serverless/README.md" target="_blank" rel="noopener">serverless/README.md</a>）；未配置时会提示部署说明。</p>
+    <p class="hint"><b>iPhone 安装成 App：</b>用 Safari 打开本页 → 点底部「分享」→ 选择「添加到主屏幕」，桌面上就会出现「Phigros分析」图标，点开是全屏独立界面（PWA，无需 App Store）。Android Chrome 菜单里选「添加到主屏幕 / 安装应用」同理。</p>
     <h2 style="margin-top:18px">可选：本机工具（生成完整可视化报告）</h2>
     <ol class="steps">
       <li>下载本项目：<a href="https://github.com/mygainly/phigros-analyzer/archive/refs/heads/main.zip">点这里下载 ZIP</a>，或者 <code>git clone https://github.com/mygainly/phigros-analyzer.git</code>（需要 Python 3.10+）</li>
@@ -213,7 +222,7 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
   </section>
 
   <footer class="foot">
-    <p>非官方工具，与 Pigeon Games 无关 · 只以只读方式访问 TapTap / Phigros 官方云端接口读取你自己的存档</p>
+    <p>iPhone：Safari 分享 →「添加到主屏幕」即可像 App 一样使用 · 非官方工具，与 Pigeon Games 无关 · 只以只读方式访问 TapTap / Phigros 官方云端接口读取你自己的存档</p>
     <p><a href="https://github.com/mygainly/phigros-analyzer">github.com/mygainly/phigros-analyzer</a> · MIT License</p>
   </footer>
 </main>
@@ -751,6 +760,13 @@ body[data-stage="done"] .status-icon { display: inline-flex; }
 
   setInterval(updateCountdown, 500);
   setInterval(poll, 1000);
+
+  // PWA：注册 Service Worker（添加到主屏幕后可离线打开界面）
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").catch(function () {});
+    });
+  }
 
   // 首次加载：检测本机服务是否在运行；没有本机服务时，
   // 如果此浏览器保存过网页版登录会话，会自动导入该账号的数据
