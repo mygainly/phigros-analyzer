@@ -5,5 +5,8 @@
   "description": "Cloudflare Worker relay for the Phigros analyzer web page (TapTap profile CORS)",
   "scripts": {
     "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
   }
 }
